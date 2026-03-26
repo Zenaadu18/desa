@@ -4,29 +4,32 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Models\ActivityLog; // Pastikan model ini sudah dibuat
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
+    /**
+     * Tampilkan daftar admin dan log aktivitas
+     */
     public function index()
     {
-        /** @var \App\Models\User $currentUser */
-        $currentUser = Auth::user();
-
         // Mengambil semua user kecuali yang sedang login
-        $users = User::where('id', '!=', $currentUser->id)
+        $users = User::where('id', '!=', Auth::id())
                      ->orderBy('created_at', 'desc')
                      ->get();
 
-        // Mengambil 10 log aktivitas terbaru untuk ditampilkan di view
+        // Mengambil 10 log aktivitas terbaru dengan relasi user
         $logs = ActivityLog::with('user')->latest()->take(10)->get();
 
         return view('admin.users.index', compact('users', 'logs'));
     }
 
+    /**
+     * Daftarkan admin baru
+     */
     public function store(Request $request)
     {
         $request->validate([
@@ -45,7 +48,7 @@ class UserController extends Controller
 
         // Catat Log Aktivitas
         ActivityLog::create([
-            'user_id'     => auth()->id(),
+            'user_id'     => Auth::id(),
             'activity'    => 'TAMBAH_ADMIN',
             'description' => 'Mendaftarkan admin baru: ' . $user->name . ' (' . $user->email . ')',
             'ip_address'  => $request->ip(),
@@ -54,6 +57,9 @@ class UserController extends Controller
         return redirect()->back()->with('success', 'Admin baru berhasil didaftarkan.');
     }
 
+    /**
+     * Update data admin
+     */
     public function update(Request $request, User $user)
     {
         $request->validate([
@@ -77,7 +83,7 @@ class UserController extends Controller
 
         // Catat Log Aktivitas
         ActivityLog::create([
-            'user_id'     => auth()->id(),
+            'user_id'     => Auth::id(),
             'activity'    => 'UPDATE_ADMIN',
             'description' => 'Memperbarui data admin: ' . $user->email,
             'ip_address'  => $request->ip(),
@@ -86,20 +92,25 @@ class UserController extends Controller
         return redirect()->back()->with('success', 'Data admin berhasil diperbarui.');
     }
 
+    /**
+     * Hapus admin
+     */
     public function destroy(User $user)
     {
-        if ($user->id === auth()->id()) {
+        // Proteksi agar tidak menghapus diri sendiri
+        if ($user->id === Auth::id()) {
             return redirect()->back()->with('error', 'Anda tidak bisa menghapus akun sendiri.');
         }
 
+        // Simpan info user sebelum dihapus agar bisa dicatat di log
         $adminEmail = $user->email;
         $adminName = $user->name;
         
         $user->delete();
 
-        // Catat Log Aktivitas
+        // Catat Log Aktivitas (Setelah user dihapus, data nama diambil dari variabel backup)
         ActivityLog::create([
-            'user_id'     => auth()->id(),
+            'user_id'     => Auth::id(),
             'activity'    => 'HAPUS_ADMIN',
             'description' => 'Menghapus admin: ' . $adminName . ' (' . $adminEmail . ')',
             'ip_address'  => request()->ip(),
@@ -107,4 +118,6 @@ class UserController extends Controller
 
         return redirect()->back()->with('success', 'Akun admin telah dihapus.');
     }
+
+   
 }

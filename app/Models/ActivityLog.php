@@ -1,13 +1,24 @@
 <?php
+
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class ActivityLog extends Model
 {
-    protected $fillable = ['user_id', 'activity', 'description', 'ip_address'];
+    use HasFactory;
 
-    public function user() {
+    protected $fillable = [
+        'user_id',
+        'activity',
+        'description',
+        'ip_address'
+    ];
+
+    // Relasi ke User agar bisa menampilkan nama admin di log
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
 }

@@ -192,7 +192,7 @@
                 <input type="email" name="email" id="edit_email" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-orange-500 font-bold text-slate-700" required>
                 
                 <div class="relative">
-                    <input type="password" id="pass_edit" name="password" placeholder="Kosongkan jika tidak diganti" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-orange-500 font-bold text-slate-700 pr-16">
+                    <input type="password" id="pass_edit" name="password" placeholder="Ubah Password" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-orange-500 font-bold text-slate-700 pr-16">
                     <button type="button" onclick="togglePass('pass_edit', 'icon_edit')" class="absolute right-6 top-4 text-slate-300 hover:text-orange-500">
                         <i id="icon_edit" class="fas fa-eye"></i>
                     </button>

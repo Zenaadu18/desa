@@ -32,9 +32,14 @@ use App\Http\Controllers\PkbController;
 | 1. AUTHENTICATION ROUTES
 |--------------------------------------------------------------------------
 */
+// Route untuk menampilkan halaman login
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+
+// Route untuk memproses form login (POST)
 Route::post('/login', [LoginController::class, 'login']);
-Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
+
+// Route untuk logout
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 /*
 |--------------------------------------------------------------------------

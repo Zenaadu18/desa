@@ -5,35 +5,65 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use App\Models\ActivityLog;
 
 class LoginController extends Controller
 {
-    public function showLoginForm() {
-        return view('auth.login');
+    /**
+     * Tampilkan View Login
+     */
+    public function showLoginForm()
+    {
+        return view('auth.login'); 
     }
 
-    public function login(Request $request) {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+    /**
+     * Logika Authentikasi
+     */
+    public function login(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'login'    => 'required|string',
+            'password' => 'required|string',
         ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        // Cek apakah input @ (email) atau string biasa (username/name)
+        $loginType = filter_var($request->login, FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
+
+        $credentials = [
+            $loginType => $request->login,
+            'password' => $request->password,
+        ];
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            // Cek role untuk menentukan kemana user diarahkan
-            $user = Auth::user();
-            if ($user->role === 'admin' || $user->role === 'super_admin') {
-                return redirect()->route('admin.dashboard');
-            }
+            // Catat ke Log Aktivitas
+            ActivityLog::create([
+                'user_id'     => Auth::id(),
+                'activity'    => 'LOGIN',
+                'description' => 'Admin masuk via ' . $loginType . ': ' . $request->login,
+                'ip_address'  => $request->ip(),
+            ]);
 
-            return redirect()->route('beranda');
+            return redirect()->intended('admin.dashboard');
         }
 
-        return back()->withErrors(['email' => 'Kredensial tidak cocok dengan data kami.']);
+        return redirect()->back()
+            ->withInput($request->only('login'))
+            ->withErrors(['login' => 'Kredensial tidak valid.']);
     }
 
-    public function logout(Request $request) {
+    /**
+     * Log Out
+     */
+    public function logout(Request $request)
+    {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

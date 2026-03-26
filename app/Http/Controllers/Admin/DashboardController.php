@@ -17,6 +17,11 @@ public function index()
     $beritaTerbaru = Berita::latest()->take(5)->get();
 
     // Panggil isinya, jangan bingkainya!
-    return view('admin.dashboard', compact('totalBerita', 'totalGaleri', 'beritaTerbaru'));
+    return view('admin.dashboard', [
+        'totalBerita'   => \App\Models\Berita::count(),
+        'totalGaleri'   => \App\Models\Galeri::count(),
+        'beritaHariIni' => \App\Models\Berita::whereDate('created_at', today())->count(),
+        'recentBeritas' => \App\Models\Berita::latest()->take(5)->get(),
+    ]);
 }
 }
