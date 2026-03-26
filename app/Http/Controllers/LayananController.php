@@ -7,17 +7,17 @@ use App\Http\Controllers\Controller;
 
 class LayananController extends Controller
 {
-    public function bayarPajak1Tahun()
+    public function pkb1Tahun()
 {
     return view('layanan.pkb.bayar-pajak-1-tahun');
 }
 
- public function bayarPajak5Tahun()
+ public function pkb5Tahun()
 {
     return view('layanan.pkb.bayar-pajak-5-tahun');
 }
 
-public function BeaBalikNama()
+public function bbn()
 {
     return view('layanan.pkb.bea-balik-nama');
 }
@@ -42,4 +42,20 @@ public function StnkDuplikat()
     return view('layanan.pkb.stnk-duplikat');
 }
 
+public function Pap() {
+ return view('layanan.pap') ;  
 }
+
+public function Pab() {
+ return view('layanan.pab') ;  
+}
+
+public function Pbbkb() {
+ return view('layanan.pbbkb') ;  
+}
+
+public function bayarOnline(){
+    return view ('layanan.bayar-online');
+}
+}
+

@@ -1,5 +1,6 @@
 <nav class="bg-white border-b sticky top-0 z-50 shadow-sm relative">
     <div class="container mx-auto px-4 md:px-12 py-4 flex justify-between items-center">
+        {{-- Logo Section --}}
         <a href="{{ url('/') }}" class="flex items-center space-x-3 group transition-all hover:opacity-80">
             <img src="{{ asset('img/logo/nttlogo.png') }}" alt="Logo BPAD NTT"
                 class="h-10 md:h-12 w-auto object-contain">
@@ -10,7 +11,7 @@
         </a>
 
         {{-- Desktop Menu --}}
-        <ul class="hidden lg:flex space-x-8 items-center hover:text-blue-900">
+        <ul class="hidden lg:flex space-x-8 items-center">
             @foreach($public_menus as $menu)
             <li class="relative group">
                 <a href="{{ $menu->children->count() > 0 ? 'javascript:void(0)' : ($menu->url ?? '#') }}"
@@ -29,7 +30,9 @@
                         <a href="{{ $child->children->count() > 0 ? 'javascript:void(0)' : ($child->url ?? '#') }}"
                             class="flex items-center justify-between px-6 py-3 text-sm font-medium text-gray-600 hover:bg-blue-50 hover:text-blue-900 transition-all border-l-4 border-transparent hover:border-blue-900">
                             <span class="flex items-center">
-                                <i class="{{ $child->icon ?? 'fas fa-link' }} w-5 opacity-50"></i>
+                                {{-- Ikon Desktop --}}
+                                <i
+                                    class="{{ $child->icon ?? 'fas fa-link' }} w-5 text-blue-600/50 group-hover/level2:text-blue-900 group-hover/level2:opacity-100 transition-all"></i>
                                 <span class="ml-3">{{ $child->name }}</span>
                             </span>
                             @if($child->children->count() > 0)
@@ -37,40 +40,30 @@
                             @endif
                         </a>
 
-
-                        {{-- Level 3: Prosedur Layanan, dll --}}
-                        @if($child->allChildren->count() > 0)
-                        <div class="dropdown-wrapper-level3 absolute left-full top-0 w-80 bg-white shadow-2xl rounded-xl border-l-4 border-blue-900 
-                opacity-0 invisible group-hover/level2:opacity-100 group-hover/level2:visible 
-                transition-all duration-300 transform translate-x-2 group-hover/level2:translate-x-0 z-[100] py-2">
-
-                            @foreach($child->allChildren as $grandChild)
-                            <div class="relative group/level3"> {{-- Group untuk trigger Level 4 --}}
-                                <a href="{{ $grandChild->allChildren->count() > 0 ? 'javascript:void(0)' : ($grandChild->url ?? '#') }}"
+                        {{-- Level 3 --}}
+                        @if($child->children->count() > 0)
+                        <div
+                            class="dropdown-wrapper-level3 absolute left-full top-0 w-80 bg-white shadow-2xl rounded-xl border-l-4 border-blue-900 opacity-0 invisible group-hover/level2:opacity-100 group-hover/level2:visible transition-all duration-300 transform translate-x-2 group-hover/level2:translate-x-0 z-[100] py-2">
+                            @foreach($child->children as $grandChild)
+                            <div class="relative group/level3">
+                                <a href="{{ $grandChild->children->count() > 0 ? 'javascript:void(0)' : ($grandChild->url ?? '#') }}"
                                     class="flex items-center justify-between px-6 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 hover:text-blue-900 transition-colors">
                                     <span>
                                         <i class="{{ $grandChild->icon ?? 'fas fa-minus' }} mr-3 w-4 opacity-40"></i>
                                         {{ $grandChild->name }}
                                     </span>
-
-                                    {{-- Tampilkan panah kiri jika ada Level 4 --}}
-                                    @if($grandChild->allChildren->count() > 0)
+                                    @if($grandChild->children->count() > 0)
                                     <i class="fas fa-chevron-left text-[8px] opacity-50"></i>
                                     @endif
                                 </a>
 
-                                {{-- Level 4: Alur Proses... (Muncul ke KIRI) --}}
-                                @if($grandChild->allChildren->count() > 0)
-                                {{-- PERUBAHAN DI SINI: Ganti 'left-full' menjadi 'right-full' dan sesuaikan transform
-                                --}}
+                                {{-- Level 4 (Muncul ke Kiri) --}}
+                                @if($grandChild->children->count() > 0)
                                 <div
-                                    class="absolute right-full top-0 w-80 bg-white shadow-2xl rounded-xl border-r-4 border-blue-900 
-                                opacity-0 invisible group-hover/level3:opacity-100 group-hover/level3:visible 
-                                transition-all duration-300 transform translate-x-2 group-hover/level3:translate-x-0 z-[110] py-2 margin-right-2">
-                                    @foreach($grandChild->allChildren as $greatGrandChild)
+                                    class="absolute right-full top-0 w-80 bg-white shadow-2xl rounded-xl border-r-4 border-blue-900 opacity-0 invisible group-hover/level3:opacity-100 group-hover/level3:visible transition-all duration-300 transform translate-x-2 group-hover/level3:translate-x-0 z-[110] py-2">
+                                    @foreach($grandChild->children as $greatGrandChild)
                                     <a href="{{ $greatGrandChild->url ?? '#' }}"
                                         class="block px-6 py-2 text-[11px] font-medium text-gray-500 hover:bg-gray-50 hover:text-blue-900">
-                                       
                                         {{ $greatGrandChild->name }}
                                     </a>
                                     @endforeach
@@ -99,39 +92,85 @@
             @foreach($public_menus as $menu)
             <li class="relative">
                 @if($menu->children->count() > 0)
+                {{-- Level 1: Menu Utama --}}
                 <button onclick="toggleSub('sub-{{ $menu->id }}')"
-                    class="w-full py-4 px-6 text-base font-bold text-gray-700 flex justify-between items-center">
-                    {{ $menu->name }} <i class="fas fa-chevron-down text-xs transition-transform"
-                        id="icon-{{ $menu->id }}"></i>
+                    class="w-full py-4 px-6 text-base font-bold text-gray-700 flex justify-between items-center bg-white">
+                    {{ $menu->name }}
+                    <i class="fas fa-chevron-down text-[10px] transition-transform duration-300"
+                        id="icon-sub-{{ $menu->id }}"></i>
                 </button>
+
                 <div id="sub-{{ $menu->id }}" class="mobile-dropdown-content bg-gray-50 hidden">
                     @foreach($menu->children as $child)
-                    @if($child->children->count() > 0)
-                    <button onclick="toggleSub('sub-{{ $child->id }}')"
-                        class="w-full py-3 px-10 text-sm font-semibold text-gray-600 flex justify-between items-center border-b border-white">
-                        <span>{{ $child->name }}</span>
-                        <i class="fas fa-plus text-[10px] transition-transform" id="icon-{{ $child->id }}"></i>
-                    </button>
-                    <div id="sub-{{ $child->id }}" class="mobile-dropdown-content bg-white hidden">
-                        @foreach($child->children as $grandChild)
-                        <a href="{{ $grandChild->url ?? '#' }}"
-                            class="block py-3 px-14 text-sm font-semibold text-gray-500 border-b border-gray-50">
-                            {{ $grandChild->name }}
+                    <div class="border-b border-white">
+                        @if($child->children->count() > 0)
+                        {{-- Level 2: Child (Sama dengan Desktop: Pembayaran Pajak, BBN, dll) --}}
+                        <button onclick="toggleSub('sub-{{ $child->id }}')"
+                            class="w-full py-4 px-8 text-sm font-bold text-gray-700 flex justify-between items-center group">
+                            <span class="flex items-center">
+                                {{-- Ikon disinkronkan dengan desktop --}}
+                                <i class="{{ $child->icon ?? 'fas fa-link' }} w-5 text-blue-600 mr-3 opacity-70"></i>
+                                {{ $child->name }}
+                            </span>
+                            <i class="fas fa-chevron-down text-[9px] transition-transform duration-300"
+                                id="icon-sub-{{ $child->id }}"></i>
+                        </button>
+
+                        <div id="sub-{{ $child->id }}" class="bg-gray-100 hidden">
+                            @foreach($child->children as $grandChild)
+                            <div class="border-b border-gray-200/50">
+                                @if($grandChild->children->count() > 0)
+                                {{-- Level 3: Grandchild (Prosedur Layanan, dll) --}}
+                                <button onclick="toggleSub('sub-{{ $grandChild->id }}')"
+                                    class="w-full py-3.5 px-12 text-sm font-semibold text-gray-600 flex justify-between items-center">
+                                    <span class="flex items-center">
+                                        {{-- Ikon disinkronkan dengan desktop (fas fa-minus sebagai fallback) --}}
+                                        <i
+                                            class="{{ $grandChild->icon ?? 'fas fa-minus' }} mr-3 w-4 text-blue-500 opacity-50"></i>
+                                        {{ $grandChild->name }}
+                                    </span>
+                                    <i class="fas fa-chevron-down text-[8px] transition-transform duration-300"
+                                        id="icon-sub-{{ $grandChild->id }}"></i>
+                                </button>
+
+                                <div id="sub-{{ $grandChild->id }}" class="bg-white hidden">
+                                    {{-- Level 4: Great Grandchild --}}
+                                    @foreach($grandChild->children as $greatGrandChild)
+                                    <a href="{{ $greatGrandChild->url ?? '#' }}"
+                                        class="flex items-center py-3 px-16 text-[11px] font-medium text-blue-800 border-b border-gray-50 bg-blue-50/20">
+                                        <i
+                                            class="{{ $greatGrandChild->icon ?? 'fas fa-caret-right' }} mr-2 w-3 opacity-40"></i>
+                                        {{ $greatGrandChild->name }}
+                                    </a>
+                                    @endforeach
+                                </div>
+                                @else
+                                {{-- Jika Grandchild tidak punya anak lagi --}}
+                                <a href="{{ $grandChild->url ?? '#' }}"
+                                    class="flex items-center py-3.5 px-12 text-sm font-semibold text-gray-500">
+                                    <i class="{{ $grandChild->icon ?? 'fas fa-minus' }} mr-3 w-4 opacity-40"></i>
+                                    {{ $grandChild->name }}
+                                </a>
+                                @endif
+                            </div>
+                            @endforeach
+                        </div>
+                        @else
+                        {{-- Jika Child tidak punya anak (Langsung Link) --}}
+                        <a href="{{ $child->url ?? '#' }}"
+                            class="flex items-center px-8 py-4 text-sm font-bold text-gray-700">
+                            <i class="{{ $child->icon ?? 'fas fa-link' }} w-5 text-blue-600 mr-3 opacity-70"></i>
+                            <span>{{ $child->name }}</span>
                         </a>
-                        @endforeach
+                        @endif
                     </div>
-                    @else
-                    <a href="{{ $child->url ?? '#' }}"
-                        class="flex items-center px-6 py-3 text-sm font-medium text-gray-600 hover:bg-blue-50 hover:text-blue-900 transition-all border-l-4 border-transparent hover:border-blue-900">
-                        <i class="{{ $child->icon ?? 'fas fa-link' }} w-5 opacity-50"></i>
-                        <span class="ml-3">{{ $child->name }}</span>
-                    </a>
-                    @endif
                     @endforeach
                 </div>
                 @else
-                <a href="{{ $menu->url ?? '#' }}" class="block py-4 px-6 text-base font-bold text-gray-700">{{
-                    $menu->name }}</a>
+                {{-- Menu Utama tanpa Child --}}
+                <a href="{{ $menu->url ?? '#' }}" class="block py-4 px-6 text-base font-bold text-gray-700">
+                    {{ $menu->name }}
+                </a>
                 @endif
             </li>
             @endforeach
