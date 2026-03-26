@@ -147,3 +147,13 @@ body.menu-open {
     overflow: hidden; /* Mencegah layar belakang gerak saat menu buka */
 }
 
+.berita-content {
+    text-indent: 3rem; /* Menjorok sekitar 5-6 spasi */
+}
+
+/* Trik agar setelah Enter 2x (paragraf baru) juga ikut menjorok */
+.berita-content br + br {
+    display: block;
+    content: "";
+    margin-top: 10px;
+}

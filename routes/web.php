@@ -85,9 +85,15 @@ Route::prefix('info')->name('info.')->group(function () {
 
 
 
+// Rute Publik
 Route::get('/berita', [UserBeritaController::class, 'index'])->name('berita.index');
 Route::get('/berita/{slug}', [UserBeritaController::class, 'show'])->name('berita.show');
+
+// Baris pertama sudah benar (Daftar Galeri)
 Route::get('/galeri', [UserGaleriController::class, 'index'])->name('galeri.index');
+
+// Baris kedua harusnya mengarah ke 'show' (Detail Galeri)
+Route::get('/galeri/{id}', [UserGaleriController::class, 'show'])->name('galeri.show');
 Route::get('/peraturan', [PeraturanController::class, 'index'])->name('peraturan.index');
 
 /*
@@ -99,7 +105,7 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('ad
     
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     
-    Route::resource('berita', AdminBeritaController::class);
+    Route::resource('berita', \App\Http\Controllers\Admin\BeritaController::class);
     Route::resource('galeri', AdminGaleriController::class);
     Route::resource('peraturan', AdminPeraturanController::class);
     

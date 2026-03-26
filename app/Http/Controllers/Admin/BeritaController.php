@@ -3,31 +3,25 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Berita;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Berita; 
+use Illuminate\Http\Request; 
+use Illuminate\Support\Str; 
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
-
-// Import untuk pengolahan gambar (Intervention Image v3)
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Gd\Driver;
+use Illuminate\Support\Facades\Storage;
 
 class BeritaController extends Controller
 {
     /**
-     * Menampilkan daftar semua berita
+     * Tampilan daftar berita di Dashboard Admin
      */
     public function index(): View
     {
-        $beritas = Berita::latest()->paginate(10); 
-        
+        $beritas = Berita::latest()->paginate(10);
         return view('admin.berita.index', compact('beritas'));
     }
 
     /**
-     * Menampilkan form tambah berita
+     * Form tambah berita
      */
     public function create(): View
     {
@@ -35,50 +29,37 @@ class BeritaController extends Controller
     }
 
     /**
-     * Menyimpan berita baru
+     * Simpan berita baru ke Database
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request)
     {
         $request->validate([
-            'judul'  => 'required|max:255',
-            'konten' => 'required',
-            'gambar' => 'nullable|image|mimes:jpeg,png,jpg|max:10240' // Max 10MB
+            'judul'             => 'required|max:255',
+            'konten'            => 'required',
+            'kategori'          => 'required', 
+            'keterangan_gambar' => 'required', 
+            'gambar'            => 'required|image|mimes:jpeg,png,jpg|max:2048'
         ]);
 
         $namaGambar = null;
-
         if ($request->hasFile('gambar')) {
             $file = $request->file('gambar');
-            $namaGambar = time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
-            
-            try {
-                // Mencoba kompresi gambar jika library GD aktif
-                $manager = new ImageManager(new Driver());
-                $img = $manager->read($file);
-                $img->scale(width: 1000);
-                
-                $path = storage_path('app/public/berita/' . $namaGambar);
-                $img->save($path, quality: 70);
-            } catch (\Throwable $e) {
-                // JALUR AMAN: Jika library GD error/tidak ditemukan di server,
-                // simpan file asli tanpa kompresi agar aplikasi tidak crash.
-                $file->storeAs('berita', $namaGambar, 'public');
-            }
+            $namaGambar = time() . '_' . $file->getClientOriginalName();
+            $file->storeAs('berita', $namaGambar, 'public');
         }
 
         Berita::create([
-            'judul'  => $request->judul,
-            'slug'   => Str::slug($request->judul),
-            'konten' => $request->konten,
-            'gambar' => $namaGambar,
+            'judul'             => $request->judul,
+            'slug'              => Str::slug($request->judul),
+            'konten'            => $request->konten,
+            'kategori'          => $request->kategori, 
+            'keterangan_gambar' => $request->keterangan_gambar,
+            'gambar'            => $namaGambar,
         ]);
 
-        return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil ditambahkan!');
+        return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil diterbitkan!');
     }
 
-    /**
-     * Menampilkan form edit berita
-     */
     public function edit($id): View
     {
         $berita = Berita::findOrFail($id);
@@ -86,72 +67,52 @@ class BeritaController extends Controller
     }
 
     /**
-     * Memperbarui data berita
+     * Update berita yang sudah ada
      */
-    public function update(Request $request, $id): RedirectResponse
+    public function update(Request $request, $id)
     {
         $berita = Berita::findOrFail($id);
 
         $request->validate([
-            'judul'  => 'required|max:255',
-            'konten' => 'required',
-            'gambar' => 'nullable|image|mimes:jpeg,png,jpg|max:10240'
+            'judul'             => 'required|max:255',
+            'konten'            => 'required',
+            'kategori'          => 'required',
+            'keterangan_gambar' => 'required',
+            'gambar'            => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
         ]);
 
-        $namaGambar = $berita->gambar;
-
         if ($request->hasFile('gambar')) {
-            // Hapus gambar lama jika ada
+            // Hapus gambar lama
             if ($berita->gambar) {
                 Storage::disk('public')->delete('berita/' . $berita->gambar);
             }
-
-            $file = $request->file('gambar');
-            $namaGambar = time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
             
-            try {
-                $manager = new ImageManager(new Driver());
-                $img = $manager->read($file);
-                $img->scale(width: 1000);
-                $path = storage_path('app/public/berita/' . $namaGambar);
-                $img->save($path, quality: 70);
-            } catch (\Throwable $e) {
-                $file->storeAs('berita', $namaGambar, 'public');
-            }
+            $file = $request->file('gambar');
+            $namaGambar = time() . '_' . $file->getClientOriginalName();
+            $file->storeAs('berita', $namaGambar, 'public');
+            $berita->gambar = $namaGambar;
         }
 
         $berita->update([
-            'judul'  => $request->judul,
-            'slug'   => Str::slug($request->judul),
-            'konten' => $request->konten,
-            'gambar' => $namaGambar,
+            'judul'             => $request->judul,
+            'slug'              => Str::slug($request->judul),
+            'kategori'          => $request->kategori,
+            'konten'            => $request->konten,
+            'keterangan_gambar' => $request->keterangan_gambar,
+            'gambar'            => $berita->gambar,
         ]);
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil diperbarui!');
     }
 
-    /**
-     * Menghapus berita
-     */
-    public function destroy($id): RedirectResponse
+    public function destroy($id)
     {
         $berita = Berita::findOrFail($id);
-
         if ($berita->gambar) {
             Storage::disk('public')->delete('berita/' . $berita->gambar);
         }
-
         $berita->delete();
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil dihapus!');
-    }
-
-    /**
-     * Menampilkan detail berita (untuk sisi publik/admin)
-     */
-    public function show($slug): View
-    {
-        $berita = Berita::where('slug', $slug)->firstOrFail();
-        return view('berita.show', compact('berita'));
     }
 }

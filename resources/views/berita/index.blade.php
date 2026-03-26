@@ -11,9 +11,9 @@
                     Update Terkini
                 </div>
                 <h1 class="text-5xl md:text-6xl font-black text-slate-900 uppercase tracking-tighter leading-none">
-                    Warta <span class="text-orange-500 italic">Bapenda NTT</span>
+                    Warta <span class="text-orange-500 italic">BPAD NTT</span>
                 </h1>
-                <p class="text-slate-400 font-medium mt-4 uppercase text-xs tracking-widest">Informasi resmi mengenai kebijakan pajak dan aset daerah.</p>
+                <p class="text-slate-400 font-medium mt-4 uppercase text-xs tracking-widest">Informasi resmi mengenai Badan Pendapatan dan Aset Daerah Provinsi NTT.</p>
             </div>
             
             {{-- Search/Filter Sederhana (Aestetik) --}}

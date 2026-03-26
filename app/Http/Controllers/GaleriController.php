@@ -3,35 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Models\Galeri;
-use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class GaleriController extends Controller
 {
-    /**
-     * Menampilkan daftar galeri (Index)
-     */
-    public function index(): View
+    public function index()
     {
-        // Ambil data terbaru dari database
-        $galeris = Galeri::latest()->get();
-        
-        // Sesuaikan nama variabel yang dikirim ke view
+        // Menggunakan paginate agar sinkron dengan index yang rapi
+        $galeris = Galeri::latest()->paginate(9);
         return view('galeri.index', compact('galeris'));
     }
 
-    /**
-     * Menampilkan detail satu foto (Show)
-     */
-    public function show($id): View
+    public function show($id)
     {
-        // Cari foto berdasarkan ID atau munculkan 404 jika tidak ada
+        // 1. Ambil data foto yang diklik
         $item = Galeri::findOrFail($id);
 
-        // Fitur "Next": Mencari ID foto selanjutnya yang lebih besar
-        $next_item = Galeri::where('id', '>', $id)->first();
-        
-        // Jika tidak ada foto berikutnya, kembali ke foto pertama (loop)
-        $next_id = $next_item ? $next_item->id : Galeri::min('id');
+        // 2. Logika untuk Tombol 'Next'
+        // Mencari ID yang lebih besar dari sekarang (foto setelahnya)
+        $next = Galeri::where('id', '>', $item->id)->orderBy('id', 'asc')->first();
+
+        // Jika tidak ada foto berikutnya (sudah di ujung), balik ke foto pertama
+        // atau Anda bisa isi dengan ID yang sama agar tidak error
+        $next_id = $next ? $next->id : Galeri::min('id');
 
         return view('galeri.show', compact('item', 'next_id'));
     }

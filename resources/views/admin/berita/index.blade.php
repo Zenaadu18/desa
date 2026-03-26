@@ -12,6 +12,28 @@
         TAMBAH BERITA BARU
     </a>
 </div>
+@if(session('success'))
+    <div id="success-alert" class="mb-6 flex items-center p-4 bg-emerald-50 border-l-4 border-emerald-500 rounded-r-2xl shadow-sm animate-bounce-short">
+        <div class="flex-shrink-0 w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="ml-4">
+            <p class="text-sm font-black text-emerald-900 uppercase tracking-widest">Berhasil!</p>
+            <p class="text-xs text-emerald-600 font-medium">{{ session('success') }}</p>
+        </div>
+        <button onclick="document.getElementById('success-alert').remove()" class="ml-auto text-emerald-400 hover:text-emerald-600">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <script>
+        // Otomatis hilang dalam 5 detik
+        setTimeout(() => {
+            const alert = document.getElementById('success-alert');
+            if(alert) alert.style.display = 'none';
+        }, 5000);
+    </script>
+@endif
 
 <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
@@ -86,5 +108,6 @@
         {{ $beritas->links() }}
     </div>
     @endif
+    
 </div>
 @endsection
