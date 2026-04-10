@@ -1,4 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.app') 
+@section('no-hero')
+@endsection
 
 @section('content')
 <div class="bg-slate-50 min-h-screen py-16 px-4">
@@ -9,12 +11,12 @@
             <div>
                 <div class="flex items-center gap-3 mb-4">
                     <span class="bg-blue-600 w-10 h-1 rounded-full"></span>
-                    <span class="text-[10px] font-black uppercase tracking-[0.3em] text-blue-600">JDIH Bapenda NTT</span>
+                    <span class="text-[10px] font-black uppercase tracking-[0.3em] text-blue-600">JDIH Desa Camplong 2</span>
                 </div>
                 <h1 class="text-5xl font-black text-slate-900 uppercase tracking-tighter leading-none italic">
                     Daftar <span class="text-blue-600">Peraturan</span>
                 </h1>
-                <p class="text-slate-500 mt-4 font-bold text-lg">Basis regulasi pengelolaan Pajak, Retribusi, dan Aset Daerah.</p>
+                <p class="text-slate-500 mt-4 font-bold text-lg">Basis regulasi Pemerintah Desa Camplong 2.</p>
             </div>
             
             {{-- SEARCH BAR MODERN --}}

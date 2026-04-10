@@ -37,8 +37,8 @@
 
             {{-- Kategori --}}
             <div class="space-y-2">
-                <label class="block text-sm font-black text-slate-700 uppercase tracking-wider">Unit Kerja /
-                    Wilayah</label>
+                <label class="block text-sm font-black text-slate-700 uppercase tracking-wider">Kategori Berita
+                    </label>
                 <div class="relative group">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <i class="fas fa-building text-slate-400"></i>
@@ -46,7 +46,7 @@
 
                     <select name="kategori" required
                         class="w-full pl-11 pr-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl ...">
-                        <option value="" disabled selected>-- Pilih Unit Pengelola --</option>
+                        <option value="" disabled selected>-- Pilih Kategori --</option>
 
                         @foreach(\App\Models\Berita::getEnumValues('kategori') as $kat)
                         <option value="{{ $kat }}" {{ old('kategori')==$kat ? 'selected' : '' }}>

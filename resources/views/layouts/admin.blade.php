@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title') - BPAD NTT</title>
+    <title>@yield('title') - Desa Camplong II</title>
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" type="text/css" href="https://unpkg.com/trix@2.0.8/dist/trix.css">
@@ -24,18 +24,18 @@
 </head>
 
 <body class="h-full overflow-hidden bg-slate-50">
-    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden lg:hidden transition-opacity"></div>
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-60 hidden lg:hidden transition-opacity"></div>
 
     <div class="flex h-screen overflow-hidden">
         
-        <aside id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-slate-900 flex-shrink-0 flex flex-col shadow-2xl z-[70] -translate-x-full lg:translate-x-0 lg:static">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-slate-900 shrink-0 flex flex-col shadow-2xl z-70 -translate-x-full lg:translate-x-0 lg:static">
             <div class="p-6 flex items-center justify-between bg-slate-900 border-b border-white/5">
                 <div class="flex items-center space-x-4">
                     <div class="rounded-xl shadow-lg shadow-blue-500/20 p-1 bg-white/5 border border-white/10">
-                        <img src="{{ asset('img/logo/nttlogo.png') }}" class="w-8 h-10 object-contain" alt="Logo">
+                        <img src="{{ asset('img/logo/logo.png') }}" class="w-8 h-10 object-contain" alt="Logo">
                     </div>
                     <div>
-                        <h1 class="text-white font-extrabold text-lg tracking-tighter leading-none">BPAD <span class="text-blue-400">NTT</span></h1>
+                        <h1 class="text-white font-extrabold text-lg tracking-tighter leading-none">DESA <span class="text-blue-400">CAMPLONG II</span></h1>
                         <p class="text-[9px] text-slate-400 font-bold uppercase tracking-[0.2em] mt-1">CMS Administrator</p>
                     </div>
                 </div>
@@ -79,20 +79,35 @@
                     <span class="font-medium text-sm">Produk Hukum</span>
                 </a>
 
+                <div class="pt-6 pb-2 px-4">
+                    <p class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Manajemen Permohonan Masuk</p>
+                </div>
+                 <a href="{{ route('admin.pengajuan.index') }}"
+                    class="flex items-center space-x-3 px-4 py-3 rounded-xl transition-all group {{ request()->routeIs('admin.pengajuan.*') ? 'bg-slate-800 text-white border border-white/5' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' }}">
+                    <div class="p-2 rounded-lg {{ request()->routeIs('admin.pengajuan.*') ? 'bg-green-500 text-white' : 'bg-slate-800 group-hover:bg-green-500/20' }} transition-colors">
+                        <i class="fas fa-file-contract w-4 text-[12px]"></i>
+                    </div>
+                    <span class="font-medium text-sm">Pengajuan</span>
+                </a>
+
                 @if(Auth::user()->role === 'super_admin')
                 <div class="pt-8 pb-2 px-4">
                     <p class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Profil & Institusi</p>
                 </div>
 
-                <a href="{{ route('admin.struktur') }}" class="flex items-center space-x-3 px-4 py-3 rounded-xl transition-all group {{ request()->routeIs('admin.struktur') ? 'bg-slate-800 text-slate-200' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' }}">
-                    <i class="fas fa-sitemap w-5 text-slate-500 group-hover:text-blue-400"></i>
-                    <span class="font-medium text-sm">Struktur Organisasi</span>
+                <a href="{{ route('admin.pemerintah.index') }}" class="flex items-center space-x-3 px-4 py-3 rounded-xl transition-all group {{ request()->routeIs('admin.pemerintah.index') ? 'bg-slate-800 text-slate-200' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' }}">
+                    <i class="fas fa-person w-5 text-slate-500 group-hover:text-blue-400"></i>
+                    <span class="font-medium text-sm">Pemerintah Desa</span>
                 </a>
-                <a href="{{ route('admin.visi-misi') }}"
-                    class="flex items-center space-x-3 px-4 py-3 rounded-xl transition-all group {{ request()->routeIs('admin.visi-misi') ? 'bg-slate-800 text-slate-200' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' }}">
-                    <i class="fas fa-bullseye w-5 text-slate-500 group-hover:text-red-400"></i>
-                    <span class="font-medium text-sm">Visi & Misi BPAD</span>
+
+                <a href="{{ route('admin.apbdesa.index') }}" class="flex items-center space-x-3 px-4 py-3 rounded-xl transition-all group {{ request()->routeIs('admin.apbdesa.index') ? 'bg-slate-800 text-slate-200' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' }}">
+                    <i class="fas fa-coins w-5 text-slate-500 group-hover:text-blue-400"></i>
+                    <span class="font-medium text-sm">APBDesa</span>
                 </a>
+
+
+
+                
 
                 <div class="pt-8 pb-2 px-4">
                     <p class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Sistem & Keamanan</p>

@@ -10,123 +10,68 @@ class MenuSeeder extends Seeder
 {
     public function run(): void
     {
-        // Kosongkan tabel sebelum isi (Opsional, hati-hati jika sudah ada data penting)
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         Menu::truncate();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        // 1. BERANDA
-        Menu::create(['name' => 'Beranda', 'url' => '/', 'order' => 1, 'is_active' => true]);
+        // 1. BERANDA (L1: Tanpa Icon)
+        Menu::create(['name' => 'Beranda', 'url' => '/', 'icon' => null, 'order' => 1]);
 
-        // 2. PROFIL
-        $profil = Menu::create(['name' => 'Profil', 'url' => '#', 'order' => 2, 'is_active' => true]);
-        
-        $subProfil = [
-            ['name' => 'Perjalanan Sejarah BPAD NTT', 'url' => '/profil/sejarah', 'icon' => 'fas fa-history'],
-            ['name' => 'Visi Misi Pemprov NTT', 'url' => '/profil/visi-misi', 'icon' => 'fas fa-bullseye'],
-            ['name' => 'Tujuan dan Sasaran BPAD', 'url' => '/profil/tujuan', 'icon' => 'fas fa-flag'],
-            ['name' => 'Tugas Pokok dan Fungsi', 'url' => '/profil/tugas-fungsi', 'icon' => 'fas fa-briefcase'],
-            ['name' => 'Susunan Organisasi', 'url' => '/profil/struktur', 'icon' => 'fas fa-sitemap'],
-            ['name' => 'Susunan Organisasi UPTD', 'url' => '/profil/struktur-uptd', 'icon' => 'fas fa-network-wired'],
-            ['name' => 'Daftar UPTD', 'url' => '/profil/uptd', 'icon' => 'fas fa-map-marked-alt'],
-            ['name' => 'Jenis-Jenis Penerimaan', 'url' => '/profil/penerimaan', 'icon' => 'fas fa-hand-holding-usd'],
-        ];
+        // 2. PROFIL (L1: Tanpa Icon)
+        $profil = Menu::create(['name' => 'Profil', 'url' => '#', 'icon' => null, 'order' => 2]);
+            // L2: Pakai Icon
+            $sejarah = Menu::create(['name' => 'Selayang Pandang', 'url' => '#', 'parent_id' => $profil->id, 'icon' => 'fas fa-history', 'order' => 1]);
+                // L3: Pakai Icon
+                Menu::create(['name' => 'Sejarah Desa', 'url' => '/profil/sejarah', 'parent_id' => $sejarah->id, 'icon' => 'fas fa-book-open', 'order' => 1]);
+            $wilayah = Menu::create(['name' => 'Wilayah Desa', 'url' => '#', 'parent_id' => $profil->id, 'icon' => 'fas fa-map-marked-alt', 'order' => 2]);
+                Menu::create(['name' => 'Geografis', 'url' => '/profil/geografis', 'parent_id' => $wilayah->id, 'icon' => 'fas fa-mountain', 'order' => 1]);
 
-        foreach ($subProfil as $index => $sub) {
-            Menu::create([
-                'name' => $sub['name'],
-                'parent_id' => $profil->id,
-                'url' => $sub['url'],
-                'icon' => $sub['icon'],
-                'order' => $index + 1,
-                'is_active' => true
-            ]);
-        }
+        // 3. PEMERINTAH
+        $pemerintah = Menu::create(['name' => 'Pemerintah', 'url' => '#', 'icon' => null, 'order' => 3]);
+            $pemdes = Menu::create(['name' => 'Pemerintah Desa', 'url' => '#', 'parent_id' => $pemerintah->id, 'icon' => 'fas fa-university', 'order' => 1]);
+                $kaur = Menu::create(['name' => 'Urusan (Kaur)', 'url' => '#', 'parent_id' => $pemdes->id, 'icon' => 'fas fa-briefcase', 'order' => 2]);
+                    // L4: Pakai Icon
+                    Menu::create(['name' => 'Kaur Keuangan', 'url' => '/pemerintah/kaur-keuangan', 'parent_id' => $kaur->id, 'icon' => 'fas fa-wallet', 'order' => 1]);
 
-        // 3. LAYANAN
-        // 1. Menu Induk Utama
-$layanan = Menu::create([
-    'name' => 'Layanan',
-    'url' => '#',
-    'order' => 3,
-    'is_active' => true
-]);
+        // 4. LEMBAGA
+        $lembaga = Menu::create(['name' => 'Lembaga', 'url' => '#', 'icon' => null, 'order' => 4]);
+            Menu::create(['name' => 'LPM', 'url' => '/lembaga/lpm', 'parent_id' => $lembaga->id, 'icon' => 'fas fa-users-cog', 'order' => 1]);
+            Menu::create(['name' => 'PKK', 'url' => '/lembaga/pkk', 'parent_id' => $lembaga->id, 'icon' => 'fas fa-female', 'order' => 2]);
+            $bumdes = Menu::create(['name' => 'BUMDes', 'url' => '#', 'parent_id' => $lembaga->id, 'icon' => 'fas fa-store', 'order' => 3]);
+                Menu::create(['name' => 'Unit Usaha', 'url' => '/lembaga/bumdes-usaha', 'parent_id' => $bumdes->id, 'icon' => 'fas fa-box-open', 'order' => 1]);
 
-// 2. Sub Menu Level 2: Pembayaran PKB (Anak dari Layanan)
-$pkb = Menu::create([
-    'name' => 'Pembayaran PKB dan BBN',
-    'parent_id' => $layanan->id,
-    'url' => '#',
-    'icon' => 'fas fa-credit-card',
-    'order' => 1,
-    'is_active' => true
-]);
+        // 5. LAYANAN
+        $layanan = Menu::create(['name' => 'Layanan', 'url' => '#', 'icon' => null, 'order' => 5]);
+            $online = Menu::create(['name' => 'Layanan Online', 'url' => '#', 'parent_id' => $layanan->id, 'icon' => 'fas fa-laptop-house', 'order' => 1]);
+                $persuratan = Menu::create(['name' => 'Persuratan', 'url' => '#', 'parent_id' => $online->id, 'icon' => 'fas fa-envelope-open-text', 'order' => 1]);
+                    Menu::create(['name' => 'Surat Keterangan Usaha', 'url' => '/layanan/sku', 'parent_id' => $persuratan->id, 'icon' => 'fas fa-file-signature', 'order' => 1]);
 
-// 3. Sub Menu Level 3: Prosedur Layanan (Anak dari Pembayaran PKB)
-$prosedur = Menu::create([
-    'name' => 'Prosedur layanan',
-    'parent_id' => $pkb->id,
-    'url' => '#',
-    'icon' => 'fas fa-clipboard-list',
-    'order' => 1,
-    'is_active' => true
-]);
+        // 6. STATISTIK
+        $statistik = Menu::create(['name' => 'Statistik', 'url' => '#', 'icon' => null, 'order' => 6]);
+            $penduduk = Menu::create(['name' => 'Kependudukan', 'url' => '#', 'parent_id' => $statistik->id, 'icon' => 'fas fa-user-friends', 'order' => 1]);
+                Menu::create(['name' => 'Berdasarkan Usia', 'url' => '/statistik/usia', 'parent_id' => $penduduk->id, 'icon' => 'fas fa-id-card', 'order' => 1]);
 
-// 4. Sub Menu Level 4: Isi dari Prosedur (Anak dari Prosedur Layanan)
-$isiProsedur = [
-    ['name' => 'Alur Proses Bayar Pajak 1 Tahun', 'url' => '/layanan/pkb/bayar-pajak-1-tahun'],
-    ['name' => 'Alur Proses Bayar Pajak 5 Tahun', 'url' => '/layanan/pkb/bayar-pajak-5-tahun'],
-    ['name' => 'Alur Proses Kendaraan Baru', 'url' => '/layanan/pkb/kendaraan-baru'],
-    ['name' => 'Alur Proses STNK Duplikat', 'url' => '/layanan/pkb/stnk-duplikat'],
-    ['name' => 'Alur Proses Mutasi Keluar', 'url' => '/layanan/pkb/mutasi-keluar'],
-    ['name' => 'Alur Proses BBN', 'url' => '/layanan/pkb/bea-balik-nama'],
-    ['name' => 'Alur Proses Pindah Alamat', 'url' => '/layanan/pkb/pindah-alamat'],
-];
+        // 7. APBDESA
+        $apbdes = Menu::create(['name' => 'APBDesa', 'url' => '#', 'icon' => null, 'order' => 7]);
+            Menu::create(['name' => 'Infografis APBDesa', 'url' => '/apbdes/infografis', 'parent_id' => $apbdes->id, 'icon' => 'fas fa-chart-bar', 'order' => 1]);
+            $belanja = Menu::create(['name' => 'Belanja Desa', 'url' => '#', 'parent_id' => $apbdes->id, 'icon' => 'fas fa-shopping-cart', 'order' => 2]);
+                Menu::create(['name' => 'Bidang Pembangunan', 'url' => '/apbdes/belanja-bangun', 'parent_id' => $belanja->id, 'icon' => 'fas fa-tools', 'order' => 1]);
 
-foreach ($isiProsedur as $index => $item) {
-    Menu::create([
-        'name' => $item['name'],
-        'parent_id' => $prosedur->id,
-        'url' => $item['url'],
-        'order' => $index + 1,
-        'is_active' => true
-    ]);
-}
+        // 8. LAPORAN
+        $laporan = Menu::create(['name' => 'Laporan', 'url' => '#', 'icon' => null, 'order' => 8]);
+            Menu::create(['name' => 'LPPD (Tahunan)', 'url' => '/laporan/lppd', 'parent_id' => $laporan->id, 'icon' => 'fas fa-clipboard-list', 'order' => 1]);
+            $fisik = Menu::create(['name' => 'Realisasi Fisik', 'url' => '#', 'parent_id' => $laporan->id, 'icon' => 'fas fa-hard-hat', 'order' => 2]);
+                Menu::create(['name' => 'Proyek Jalan', 'url' => '/laporan/fisik-jalan', 'parent_id' => $fisik->id, 'icon' => 'fas fa-road', 'order' => 1]);
 
+        // 9. ORGANISASI
+        $organisasi = Menu::create(['name' => 'Organisasi', 'url' => '#', 'icon' => null, 'order' => 9]);
+            Menu::create(['name' => 'Struktur Organisasi (SOTK)', 'url' => '/organisasi/sotk', 'parent_id' => $organisasi->id, 'icon' => 'fas fa-sitemap', 'order' => 1]);
+            Menu::create(['name' => 'Tupoksi Jabatan', 'url' => '/organisasi/tupoksi', 'parent_id' => $organisasi->id, 'icon' => 'fas fa-user-tag', 'order' => 2]);
 
-        // Sub Lainnya di Layanan
-        Menu::create(['name' => 'Titik layanan', 'parent_id' => $pkb->id, 'url' => '/info/lokasi-samsat', 'icon' => 'fas fa-map-marked-alt', 'order' => 2, 'is_active' => true]);
-        Menu::create(['name' => 'Bayar Pajak Online', 'parent_id' => $pkb->id, 'url' => '/layanan/bayar-online', 'icon' => 'fas fa-mobile-alt', 'order' => 3, 'is_active' => true]);
-        Menu::create(['name' => 'Pajak Air Permukaan (PAP)', 'parent_id' => $layanan->id, 'url' => '/layanan/pap', 'icon' => 'fas fa-tint', 'order' => 2, 'is_active' => true]);
-        Menu::create(['name' => 'Pajak Bahan Bakar (PBB-KB)', 'parent_id' => $layanan->id, 'url' => '/layanan/pbbkb', 'icon' => 'fas fa-gas-pump', 'order' => 3, 'is_active' => true]);
-        Menu::create(['name' => 'Pajak Alat Berat (PAB)', 'parent_id' => $layanan->id, 'url' => '/layanan/pab', 'icon' => 'fas fa-truck-pickup', 'order' => 4, 'is_active' => true]);
-
-        // 4. BERITA & GALERI
-        Menu::create(['name' => 'Berita', 'url' => '/berita', 'order' => 4, 'is_active' => true]);
-        Menu::create(['name' => 'Galeri', 'url' => '/galeri', 'order' => 5, 'is_active' => true]);
-
-        // 5. INFO
-        $info = Menu::create(['name' => 'Info', 'url' => '#', 'order' => 6, 'is_active' => true]);
-        $subInfo = [
-            ['name' => 'Info PKB', 'url' => '/info/pkb', 'icon' => 'fas fa-info-circle'],
-            ['name' => 'Info NJKB', 'url' => '/info/njkb', 'icon' => 'fas fa-calculator'],
-            ['name' => 'Info PAD', 'url' => '/info/pad', 'icon' => 'fas fa-chart-line'],
-            ['name' => 'Info Aset Daerah', 'url' => '/info/aset', 'icon' => 'fas fa-boxes'],
-            ['name' => 'Lokasi Samsat', 'url' => '/info/lokasi-samsat', 'icon' => 'fas fa-map-marker-alt'],
-        ];
-
-        foreach ($subInfo as $index => $si) {
-            Menu::create([
-                'name' => $si['name'],
-                'parent_id' => $info->id,
-                'url' => $si['url'],
-                'icon' => $si['icon'],
-                'order' => $index + 1,
-                'is_active' => true
-            ]);
-        }
-
-        // 6. PERATURAN
-        Menu::create(['name' => 'Peraturan', 'url' => '/peraturan', 'order' => 7, 'is_active' => true]);
+        // 10. PPID
+        $ppid = Menu::create(['name' => 'PPID', 'url' => '#', 'icon' => null, 'order' => 10]);
+            $info = Menu::create(['name' => 'Informasi Publik', 'url' => '#', 'parent_id' => $ppid->id, 'icon' => 'fas fa-info-circle', 'order' => 1]);
+                Menu::create(['name' => 'Informasi Berkala', 'url' => '/ppid/berkala', 'parent_id' => $info->id, 'icon' => 'fas fa-clock', 'order' => 1]);
+            Menu::create(['name' => 'Formulir Permohonan', 'url' => '/ppid/permohonan', 'parent_id' => $ppid->id, 'icon' => 'fas fa-file-medical', 'order' => 2]);
     }
 }

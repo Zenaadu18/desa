@@ -9,8 +9,9 @@ use Symfony\Component\HttpFoundation\Response; // Tambahkan ini
 
 class RoleCheck
 {
-    public function handle(Request $request, Closure $next, ...$roles): Response // Tambahkan : Response
+    public function handle(Request $request, Closure $next, ...$roles): Response
     {
+        // Gunakan Auth:: (dengan A kapital)
         if (Auth::check() && in_array(Auth::user()->role, $roles)) {
             return $next($request);
         }

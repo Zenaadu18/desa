@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@extends('layouts.app')
+@section('no-hero')
+@endsection
 
 @section('content')
 <div class="bg-white min-h-screen py-20">

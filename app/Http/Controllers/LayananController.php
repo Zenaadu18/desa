@@ -7,55 +7,38 @@ use App\Http\Controllers\Controller;
 
 class LayananController extends Controller
 {
-    public function pkb1Tahun()
-{
-    return view('layanan.pkb.bayar-pajak-1-tahun');
+public function Alur() {
+ return view('layanan.alur') ;  
 }
 
- public function pkb5Tahun()
-{
-    return view('layanan.pkb.bayar-pajak-5-tahun');
+public function Pengajuan() {
+ return view('layanan.pengajuan') ;  
 }
 
-public function bbn()
-{
-    return view('layanan.pkb.bea-balik-nama');
+public function Sktm() {
+ return view('layanan.sktm') ;  
 }
 
-public function KendaraanBaru()
-{
-    return view('layanan.pkb.kendaraan-baru');
+public function Sku(){
+    return view('layanan.sku');
 }
 
-public function MutasiKeluar()
-{
-    return view('layanan.pkb.mutasi-keluar');
+public function Skck(){
+    return view('layanan.skck');
 }
 
-public function PindahAlamat()
-{
-    return view('layanan.pkb.pindah-alamat');
+public function Akta(){
+    return view('layanan.akta');
 }
 
-public function StnkDuplikat()
-{
-    return view('layanan.pkb.stnk-duplikat');
+public function Tracking(){
+    return view('layanan.tracking');
 }
 
-public function Pap() {
- return view('layanan.pap') ;  
+public function Lapor(){
+    return view('layanan.lapor');
 }
 
-public function Pab() {
- return view('layanan.pab') ;  
-}
 
-public function Pbbkb() {
- return view('layanan.pbbkb') ;  
-}
-
-public function bayarOnline(){
-    return view ('layanan.bayar-online');
-}
 }
 

@@ -22,42 +22,57 @@ class LoginController extends Controller
      * Logika Authentikasi
      */
     public function login(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'login'    => 'required|string',
-            'password' => 'required|string',
+{
+    $validator = Validator::make($request->all(), [
+        'login'    => 'required|string',
+        'password' => 'required|string',
+    ]);
+
+    if ($validator->fails()) {
+        return redirect()->back()->withErrors($validator)->withInput();
+    }
+
+    // 1. Tentukan Login Type secara dinamis
+    $loginValue = $request->login;
+    $loginType = 'name'; // Default
+
+    if (filter_var($loginValue, FILTER_VALIDATE_EMAIL)) {
+        $loginType = 'email';
+    } elseif (is_numeric($loginValue) && strlen($loginValue) == 16) {
+        $loginType = 'nik'; // Jika input adalah angka 16 digit, anggap sebagai NIK
+    }
+
+    $credentials = [
+        $loginType => $loginValue,
+        'password' => $request->password,
+    ];
+
+    if (Auth::attempt($credentials)) {
+        $request->session()->regenerate();
+        $user = Auth::user();
+
+        // 2. Catat Log Aktivitas
+        ActivityLog::create([
+            'user_id'     => $user->id,
+            'activity'    => 'LOGIN',
+            'description' => 'User masuk via ' . $loginType . ': ' . $loginValue,
+            'ip_address'  => $request->ip(),
         ]);
 
-        if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput();
+        // 3. Redirect Berdasarkan Role
+        // Pastikan Anda sudah menambahkan kolom 'role' di tabel users
+        if ($user->role === 'warga') {
+            return redirect()->intended('/layanan/saya');
         }
 
-        // Cek apakah input @ (email) atau string biasa (username/name)
-        $loginType = filter_var($request->login, FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
-
-        $credentials = [
-            $loginType => $request->login,
-            'password' => $request->password,
-        ];
-
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-
-            // Catat ke Log Aktivitas
-            ActivityLog::create([
-                'user_id'     => Auth::id(),
-                'activity'    => 'LOGIN',
-                'description' => 'Admin masuk via ' . $loginType . ': ' . $request->login,
-                'ip_address'  => $request->ip(),
-            ]);
-
-            return redirect()->intended('admin.dashboard');
-        }
-
-        return redirect()->back()
-            ->withInput($request->only('login'))
-            ->withErrors(['login' => 'Kredensial tidak valid.']);
+        // Jika dia admin/superadmin, arahkan ke dashboard admin
+        return redirect()->intended('/admin');
     }
+
+    return redirect()->back()
+        ->withInput($request->only('login'))
+        ->withErrors(['login' => 'Kredensial tidak valid (NIK/Email/Username atau Password salah).']);
+}
 
     /**
      * Log Out

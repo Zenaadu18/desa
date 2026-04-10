@@ -1,0 +1,31 @@
+<style>
+        [x-cloak] { display: none !important; }
+        
+        /* Tip: Tambahkan smooth scroll agar UX lebih futuristik */
+        html { scroll-behavior: smooth; }
+        .no-scroll { overflow: hidden; }
+        html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+}
+@keyframes marquee {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+}
+
+.animate-marquee {
+    display: inline-block;
+    white-space: nowrap;
+    animation: marquee 30s linear infinite;
+}
+
+/* Pause saat kursor diarahkan ke teks */
+.animate-marquee:hover {
+    animation-play-state: paused;
+}
+.clip-path-arrow {
+    clip-path: polygon(0 0, 0% 100%, 100% 50%);
+}
+    </style>

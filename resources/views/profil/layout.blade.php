@@ -1,9 +1,11 @@
 @extends('layouts.app') 
+@section('no-hero')
+@endsection
 
 @section('content')
 <div class="min-h-screen bg-gray-50/50">
     {{-- HEADER SECTION - Dibuat lebih dramatis dan kokoh --}}
-    <section class="relative py-20 bg-blue-950 overflow-hidden border-b-4 border-orange-500">
+    <section class="relative py-20 bg-blue-800 overflow-hidden border-b-4 border-orange-500">
         {{-- Background Pattern & Overlays --}}
         <div class="absolute inset-0 opacity-10 pointer-events-none grayscale invert">
             <img src="https://www.toptal.com/designers/subtlepatterns/uploads/topography.png" class="w-full h-full object-cover">
@@ -15,11 +17,11 @@
             <div class="max-w-4xl mx-auto text-center">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 mb-6">
                     <span class="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
-                    <p class="text-orange-500 text-[10px] font-black uppercase tracking-[0.3em]">Tentang BAPENDA NTT</p>
+                    <p class="text-orange-500 text-[10px] font-black uppercase tracking-[0.3em]">Tentang Desa Camplong 2</p>
                 </div>
                 
                 <h1 class="text-white text-4xl md:text-5xl font-black uppercase tracking-tighter leading-none mb-4">
-                    Profil <span class="text-orange-500 italic">Instansi</span>
+                    Profil <span class="text-orange-500 italic">Desa</span>
                 </h1>
                 <div class="w-24 h-1 bg-gradient-to-r from-orange-500 to-transparent mx-auto"></div>
             </div>
@@ -45,12 +47,8 @@
                     $navItems = [
                         ['url' => '/profil/sejarah', 'label' => 'Perjalanan Sejarah'],
                         ['url' => '/profil/visi-misi', 'label' => 'Visi & Misi'],
-                        ['url' => '/profil/tujuan', 'label' => 'Tujuan & Sasaran'],
-                        ['url' => '/profil/tugas-fungsi', 'label' => 'Tugas & Fungsi'],
-                        ['url' => '/profil/struktur', 'label' => 'Susunan Organisasi'],
-                        ['url' => '/profil/struktur-uptd', 'label' => 'Struktur UPTD'],
-                        ['url' => '/profil/uptd', 'label' => 'Daftar UPTD'],
-                        ['url' => '/profil/penerimaan', 'label' => 'Jenis Penerimaan'],
+                        ['url' => '/profil/potensi', 'label' => 'Potensi Desa'],
+                        ['url' => '/profil/geografis', 'label' => 'Geografis & Demografis'],
                     ];
                 @endphp
 

@@ -17,7 +17,7 @@
                 </div>
                 <h1 class="text-3xl md:text-4xl font-black text-white leading-tight uppercase tracking-tighter">
                     Selamat Datang, <br>
-                    <span class="text-orange-400">Administrator CMS BPAD NTT</span>
+                    <span class="text-orange-400">Administrator Website Desa Camplong II</span>
                 </h1>
                 <p class="mt-4 text-blue-100 text-lg font-medium opacity-90 leading-relaxed">
                     Pantau kinerja publikasi dan integritas data aset daerah Provinsi NTT melalui satu pintu kendali.

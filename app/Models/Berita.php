@@ -23,19 +23,29 @@ class Berita extends Model
 
 public static function getEnumValues($column)
 {
-    // Ambil nama tabel secara dinamis
-    $table = (new self)->getTable();
-    
-    // Gunakan string biasa, hindari DB::raw() di dalam select jika tidak perlu
-    $type = DB::select("SHOW COLUMNS FROM {$table} WHERE Field = ?", [$column])[0]->Type;
-    
-    preg_match('/^enum\((.*)\)$/', $type, $matches);
-    
+    // 27. Ambil nama tabel secara dinamis
+$table = (new self)->getTable();
+
+// 30. Jalankan query
+$results = DB::select("SHOW COLUMNS FROM {$table} WHERE Field = ?", [$column]);
+
+// CEK: Pastikan hasil query tidak kosong sebelum akses indeks [0]
+if (empty($results)) {
+    throw new \Exception("Kolom {$column} tidak ditemukan pada tabel {$table}");
+}
+
+$type = $results[0]->Type;
+
+// 32. Lakukan Regex
+if (preg_match('/^enum\((.*)\)$/', $type, $matches)) {
     $values = [];
     foreach (explode(',', $matches[1]) as $value) {
+        // Membersihkan tanda petik dari nilai enum
         $values[] = trim($value, "'");
     }
-    
     return $values;
+}
+
+return []; // Kembalikan array kosong jika bukan tipe ENUM
 }
 }

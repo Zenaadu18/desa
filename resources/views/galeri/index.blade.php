@@ -1,9 +1,11 @@
 @extends('layouts.app')
+@section('no-hero')
+@endsection
 
 @section('content')
 <div class="bg-gray-50 py-16">
     <div class="container mx-auto px-4 md:px-20">
-        <h1 class="text-3xl font-black text-blue-900 text-center mb-12">Galeri Foto BPAD NTT</h1>
+        <h1 class="text-3xl font-black text-blue-900 text-center mb-12">Galeri Foto Desa Camplong 2</h1>
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             {{-- Loop menggunakan variabel $galeris dari database --}}

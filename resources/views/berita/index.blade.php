@@ -1,5 +1,8 @@
 @extends('layouts.app')
 
+@section('no-hero')
+@endsection
+
 @section('content')
 <div class="bg-slate-50 min-h-screen py-24">
     <div class="container mx-auto px-4 md:px-12">
@@ -11,9 +14,9 @@
                     Update Terkini
                 </div>
                 <h1 class="text-5xl md:text-6xl font-black text-slate-900 uppercase tracking-tighter leading-none">
-                    Warta <span class="text-orange-500 italic">BPAD NTT</span>
+                    Warta <span class="text-orange-500 italic">Desa Camplong 2</span>
                 </h1>
-                <p class="text-slate-400 font-medium mt-4 uppercase text-xs tracking-widest">Informasi resmi mengenai Badan Pendapatan dan Aset Daerah Provinsi NTT.</p>
+                <p class="text-slate-400 font-medium mt-4 uppercase text-xs tracking-widest">Informasi resmi mengenai Desa Camplong 2</p>
             </div>
             
             {{-- Search/Filter Sederhana (Aestetik) --}}
@@ -51,7 +54,7 @@
                     {{-- Content --}}
                     <div class="p-8 md:p-10">
                         <div class="flex items-center gap-2 mb-4">
-                            <div class="h-[2px] w-8 bg-orange-500"></div>
+                            <div class="h-0.5 w-8 bg-orange-500"></div>
                             <span class="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em]">Official News</span>
                         </div>
 

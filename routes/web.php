@@ -1,30 +1,28 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-// Import Controller Utama
-use App\Http\Controllers\BerandaController;
-use App\Http\Controllers\LayananController;
-use App\Http\Controllers\InfoController;
-use App\Http\Controllers\PeraturanController;
-use App\Http\Controllers\Auth\LoginController;
-
-// Import Controller Admin & User dengan Alias
-use App\Http\Controllers\BeritaController as UserBeritaController;
+use App\Http\Controllers\Admin\AdminPengajuanController;
 use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
-
-use App\Http\Controllers\GaleriController as UserGaleriController;
-use App\Http\Controllers\Admin\GaleriController as AdminGaleriController; 
-
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\PeraturanController as AdminPeraturanController;
-
-// Pastikan penulisan Admin (A besar) dan UserController sesuai nama file
-use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\GaleriController as AdminGaleriController; 
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\OfficialController;
 use App\Http\Controllers\Admin\PageController;
-
+use App\Http\Controllers\Admin\PeraturanController as AdminPeraturanController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\BeritaController as UserBeritaController;
+use App\Http\Controllers\GaleriController as UserGaleriController;
+use App\Http\Controllers\InfoController;
+use App\Http\Controllers\LayananController;
+use App\Http\Controllers\LembagaController;
+use App\Http\Controllers\PemerintahController;
+use App\Http\Controllers\PengajuanController;
+use App\Http\Controllers\PeraturanController;
 use App\Http\Controllers\PkbController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\ApbdesaController as AdminApbdesa;
+use App\Http\Controllers\Publik\ApbdesaController as PublikApbdesa;
 
 
 /*
@@ -52,40 +50,40 @@ Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 Route::prefix('profil')->name('profil.')->group(function () {
     Route::get('/sejarah', function () { return view('profil.sejarah'); })->name('sejarah');
     Route::get('/visi-misi', function () { return view('profil.visi-misi'); })->name('visi-misi');
-    Route::get('/tujuan', function () { return view('profil.tujuan'); })->name('tujuan');
+    Route::get('/potensi', function () { return view('profil.potensi'); })->name('potensi');
     Route::get('/tugas-fungsi', function () { return view('profil.tugas-fungsi'); })->name('tugas-fungsi');
-    Route::get('/struktur', function () { return view('profil.struktur'); })->name('struktur');
+    
     Route::get('/struktur-uptd', function () { return view('profil.struktur-uptd'); })->name('struktur-uptd');
     Route::get('/uptd', function () { return view('profil.uptd'); })->name('uptd');
-    Route::get('/penerimaan', function () { return view('profil.penerimaan'); })->name('penerimaan');
+    Route::get('/geografis', function () { return view('profil.geografis'); })->name('geografis');
+});
+
+// Route Lembaga (Menyesuaikan Navbar Anda)
+Route::prefix('lembaga')->name('lembaga.')->group(function () {
+    Route::get('/lpm', [LembagaController::class, 'lpm'])->name('lpm');
+    Route::get('/bumdes', [LembagaController::class, 'bumdes'])->name('bumdes');
+    Route::get('/pkk', [LembagaController::class, 'pkk'])->name('pkk');
+    Route::get('/taruna', [LembagaController::class, 'taruna'])->name('taruna');
+    Route::get('/adat', [LembagaController::class, 'adat'])->name('adat');
+});
+
+// Route untuk Statistik Kependudukan
+Route::prefix('statistik')->name('statistik.')->group(function () {
+    Route::get('/kependudukan', [App\Http\Controllers\StatistikController::class, 'kependudukan'])->name('kependudukan');
+    Route::get('bansos', [App\Http\Controllers\StatistikController::class, 'bansos'])->name('bansos');
+    Route::get('ekonomi', [App\Http\Controllers\StatistikController::class, 'ekonomi'])->name('ekonomi');
+    Route::get('kesehatan', [App\Http\Controllers\StatistikController::class, 'kesehatan'])->name('kesehatan');
 });
 
 // Route Layanan (Menyesuaikan Navbar Anda)
-Route::prefix('layanan')->name('layanan.')->group(function () {
-    Route::get('/pap', [LayananController::class, 'pap'])->name('pap');
-    Route::get('/pbbkb', [LayananController::class, 'pbbkb'])->name('pbbkb');
-    Route::get('/pab', [LayananController::class, 'pab'])->name('pab');
-    Route::get('/bayar-online', [LayananController::class, 'bayarOnline'])->name('bayar-online');
 
-    // Sub-route PKB (Prosedur Layanan)
-    Route::prefix('pkb')->name('pkb.')->group(function () {
-        Route::get('/bayar-pajak-1-tahun', [LayananController::class, 'pkb1Tahun'])->name('bayar-pajak-1-tahun');
-        Route::get('/bayar-pajak-5-tahun', [LayananController::class, 'pkb5Tahun'])->name('bayar-pajak-5-tahun');
-        Route::get('/kendaraan-baru', [LayananController::class, 'kendaraanBaru'])->name('kendaraan-baru');
-        Route::get('/stnk-duplikat', [LayananController::class, 'stnkDuplikat'])->name('stnk-duplikat');
-        Route::get('/mutasi-keluar', [LayananController::class, 'mutasiKeluar'])->name('mutasi-keluar');
-        Route::get('/bea-balik-nama', [LayananController::class, 'bbn'])->name('bea-balik-nama');
-        Route::get('/pindah-alamat', [LayananController::class, 'pindahAlamat'])->name('pindah-alamat');
-    });
-});
 
-// Route Info (Menyesuaikan Navbar Anda)
-Route::prefix('info')->name('info.')->group(function () {
-    Route::get('/pkb', [InfoController::class, 'infoPKB'])->name('pkb');
-    Route::get('/njkb', [InfoController::class, 'infoNJKB'])->name('njkb');
-    Route::get('/pad', [InfoController::class, 'infoPAD'])->name('pad');
-    Route::get('/aset', [InfoController::class, 'infoAset'])->name('aset');
-    Route::get('/lokasi-samsat', [InfoController::class, 'lokasiSamsat'])->name('lokasi-samsat');
+// Route Pemerintah (Menyesuaikan Navbar Anda)
+Route::prefix('pemerintah')->group(function () {
+    Route::get('/struktur', [PemerintahController::class, 'struktur'])->name('struktur');
+    Route::get('/pemerintah-desa', [PemerintahController::class, 'pemdes'])->name('pemdes');
+    Route::get('/bpd', [PemerintahController::class, 'bpd'])->name('bpd');
+   
 });
 
 
@@ -101,6 +99,11 @@ Route::get('/galeri', [UserGaleriController::class, 'index'])->name('galeri.inde
 Route::get('/galeri/{id}', [UserGaleriController::class, 'show'])->name('galeri.show');
 Route::get('/peraturan', [PeraturanController::class, 'index'])->name('peraturan.index');
 
+Route::prefix('apbdesa')->name('apbdesa.')->group(function () {
+    Route::get('/pendapatan', [PublikApbdesa::class, 'pendapatan'])->name('pendapatan');
+    Route::get('/belanja', [PublikApbdesa::class, 'belanja'])->name('belanja');
+    Route::get('/infografis', [PublikApbdesa::class, 'index'])->name('infografis');
+});
 /*
 |--------------------------------------------------------------------------
 | 3. ADMIN ROUTES
@@ -110,12 +113,12 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('ad
     
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     
-    Route::resource('berita', \App\Http\Controllers\Admin\BeritaController::class);
+    Route::resource('berita', AdminBeritaController::class);
     Route::resource('galeri', AdminGaleriController::class);
     Route::resource('peraturan', AdminPeraturanController::class);
+   
+    Route::resource('pemerintah', OfficialController::class);
     
-    Route::get('/struktur', function() { return view('admin.struktur.index'); })->name('struktur');
-    Route::get('/visi-misi', function() { return view('admin.visi_misi.index'); })->name('visi-misi');
 
     // Route Manajemen User & Log
     Route::resource('users', UserController::class);
@@ -137,10 +140,86 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('ad
     Route::get('/pages/create', [PageController::class, 'create'])->name('pages.create');
     Route::post('/pages/store', [PageController::class, 'store'])->name('pages.store');
 
+    // Halaman Utama Admin (Dashboard) diarahkan ke Daftar Pengajuan
+    Route::get('/dashboard', [AdminPengajuanController::class, 'index'])->name('dashboard');
 
+    // PENYEBAB ERROR: Tambahkan baris ini agar 'admin.pengajuan.index' terdefinisi
+    Route::prefix('pengajuan')->name('pengajuan.')->group(function() {
+        Route::get('/', [AdminPengajuanController::class, 'index'])->name('index');
+        Route::get('/{id}', [AdminPengajuanController::class, 'show'])->name('show');
+        Route::patch('/{id}/status', [AdminPengajuanController::class, 'updateStatus'])->name('updateStatus');
+            Route::get('/{id}/cetak_pdf', [AdminPengajuanController::class, 'downloadSurat'])->name('cetak_pdf');
+            Route::get('/lampiran/{id}/download', [AdminPengajuanController::class, 'downloadLampiran'])->name('downloadLampiran');
+            Route::get('/{id}/download_surat', [AdminPengajuanController::class, 'downloadSurat'])->name('downloadSurat');
+    });
+
+    // Rute Master Layanan
+    Route::resource('layanan', \App\Http\Controllers\Admin\LayananController::class);
+
+    
 });
 
-    // Route untuk menangkap menu dinamis (Letakkan paling bawah)
-Route::get('/{slug}', [App\Http\Controllers\FrontendController::class, 'showPage'])->name('page.show');
+// Semua route di dalam group ini WAJIB login
+// Route untuk Warga
+Route::middleware(['auth', 'role:warga'])->group(function () {
+    Route::get('/layanan/saya', [PengajuanController::class, 'index'])->name('pengajuan.index');
+});
 
-Route::post('info/pkb', [PkbController::class, 'cekPajak'])->name('pkb.cek');
+// Route untuk Admin & Superadmin (Bisa akses keduanya)
+
+/*
+|--------------------------------------------------------------------------
+| 2. WEBSITE ROUTES (Sisi Publik - Tanpa Login)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('layanan')->name('layanan.')->group(function () {
+    Route::get('/alur', [LayananController::class, 'alur'])->name('alur');
+    Route::get('/tracking', [LayananController::class, 'tracking'])->name('tracking');
+    Route::get('/lapor', [LayananController::class, 'lapor'])->name('lapor');
+    
+    // Halaman daftar layanan (Warga pilih mau urus apa di sini)
+    Route::get('/daftar', [PengajuanController::class, 'pilihLayanan'])->name('daftar');
+});
+
+/*
+|--------------------------------------------------------------------------
+| 3. AREA WARGA (WAJIB LOGIN NIK)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:warga'])
+    ->prefix('layanan-mandiri')
+    ->name('pengajuan.') // <--- Ini memberikan prefix nama "pengajuan."
+    ->group(function () {
+        
+        // Riwayat pengajuan
+        Route::get('/saya', [PengajuanController::class, 'index'])->name('index');
+        
+        // Form Dinamis
+        Route::get('/buat/{slug}', [PengajuanController::class, 'create'])->name('create');
+        
+        // Proses Simpan
+        Route::post('/simpan', [PengajuanController::class, 'store'])->name('store');
+
+        // Detail Pengajuan (TAMBAHKAN INI)
+        // Nama lengkapnya akan menjadi: pengajuan.show
+        Route::get('/detail/{id}', [PengajuanController::class, 'show'])->name('show');
+        
+    });
+
+/*
+|--------------------------------------------------------------------------
+| 4. ADMIN ROUTES (Manajemen Desa)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('admin.')->group(function () {
+    // Dashboard Admin
+    Route::get('/dashboard', [AdminPengajuanController::class, 'index'])->name('dashboard');
+    
+    // Kelola Master Jenis Layanan (Tambah/Edit syarat surat)
+    Route::get('/master-layanan', [\App\Http\Controllers\Admin\LayananController::class, 'index'])->name('layanan.index');
+});
+
+// Route untuk Admin (Pastikan dalam group auth)
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('apbdesa', AdminApbdesa::class);
+});
