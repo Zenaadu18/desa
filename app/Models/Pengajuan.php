@@ -13,7 +13,8 @@ class Pengajuan extends Model
         'judul_file',
         'kode_tracking', 
         'status', 
-        'catatan_admin'
+        'catatan_admin',
+        'ttd_path'
         ];
 
     protected static function booted() {

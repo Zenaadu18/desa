@@ -1,6 +1,7 @@
 <style>
-    [x-cloak] { display: none !important; }
-    
+    [x-cloak] {
+        display: none !important;
+    }
 </style>
 
 {{-- Navbar & Top Bar Gabungan --}}
@@ -16,9 +17,9 @@
 
     {{-- Overlay Loading Full Layar --}}
     <template x-teleport="body">
-        <div x-show="loggingOut" 
-             x-cloak 
-             class="fixed inset-0 z-[10001] flex flex-col items-center justify-center bg-blue-950/60 backdrop-blur-md">
+        <div x-show="loggingOut"
+            x-cloak
+            class="fixed inset-0 z-[10001] flex flex-col items-center justify-center bg-blue-950/60 backdrop-blur-md">
             <div class="bg-white p-6 rounded-2xl shadow-2xl flex flex-col items-center">
                 <div class="w-10 h-10 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin"></div>
                 <p class="mt-4 font-black uppercase text-[10px] tracking-widest text-slate-500">Mengakhiri Sesi...</p>
@@ -75,11 +76,20 @@
         :class="scrolled ? 'shadow-xl py-0 bg-white' : 'py-1'">
         <div class="w-full px-4 md:px-12 py-1 flex justify-center items-center">
             {{-- LOGO + NAMA --}}
-            <div class="flex items-center gap-3 mr-10">
-                <img src="{{ asset('img/logo/logo.png') }}" class="h-10 w-auto object-contain">
-                <div class="leading-tight">
-                    <h1 class="text-sm font-black text-gray-800 uppercase">Desa Camplong II</h1>
-                    <p class="text-[10px] text-gray-500 font-semibold">Kab. Kupang</p>
+            <div class="container mx-auto px-4 py-2">
+                <div class="flex items-center gap-3 w-max">
+                    <img src="{{ asset('img/logo/logo.png') }}"
+                        class="h-10 md:h-12 w-auto object-contain"
+                        alt="Logo Desa">
+
+                    <div class="leading-tight border-l-2 border-gray-200 pl-3">
+                        <h1 class="text-sm md:text-base font-black text-gray-800 uppercase tracking-wider">
+                            Desa Camplong II
+                        </h1>
+                        <p class="text-[10px] md:text-xs text-gray-500 font-semibold uppercase">
+                            Kab. Kupang
+                        </p>
+                    </div>
                 </div>
             </div>
 

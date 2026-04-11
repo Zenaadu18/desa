@@ -118,6 +118,27 @@
                             </div>
                         </div>
 
+                        {{-- Bagian Tanda Tangan --}}
+                        <div class="pt-8 border-t border-slate-100">
+                            <h4 class="text-blue-900 font-black uppercase text-[10px] mb-4 italic tracking-widest flex items-center gap-2">
+                                <i class="fas fa-pen-nib text-orange-500"></i> Spesimen Tanda Tangan Digital
+                            </h4>
+                            
+                            <div class="relative bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 p-4">
+                                <canvas id="signature-pad" class="w-full h-48 bg-white rounded-2xl cursor-crosshair"></canvas>
+                                
+                                <div class="absolute bottom-6 right-6 flex gap-2">
+                                    <button type="button" id="clear-signature" class="bg-red-100 text-red-600 px-4 py-2 rounded-full text-[9px] font-black uppercase tracking-wider hover:bg-red-200 transition-all">
+                                        <i class="fas fa-eraser mr-1"></i> Hapus
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-[9px] text-slate-400 mt-3 ml-5 font-bold italic">*Gunakan mouse atau jari Anda untuk menandatangani di dalam kotak di atas.</p>
+                            
+                            {{-- Hidden input untuk menampung data gambar --}}
+                            <input type="hidden" name="tanda_tangan" id="tanda_tangan">
+                        </div>
+
                         <button type="submit" class="w-full bg-blue-900 text-white font-[900] uppercase italic py-5 rounded-[2rem] hover:bg-orange-500 transition-all shadow-2xl shadow-blue-900/20 tracking-[0.2em] text-sm flex items-center justify-center gap-3">
                             <i class="fas fa-paper-plane text-xs"></i>
                             Kirim Data Usaha
@@ -170,4 +191,47 @@
         </div>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const canvas = document.getElementById("signature-pad");
+        const signaturePad = new SignaturePad(canvas, {
+            backgroundColor: 'rgba(255, 255, 255, 0)', // Transparan
+            penColor: 'rgb(30, 58, 138)' // Warna biru 900 biar senada dengan tema
+        });
+
+        // Handle ukuran canvas agar responsif
+        function resizeCanvas() {
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = canvas.offsetHeight * ratio;
+            canvas.getContext("2d").scale(ratio, ratio);
+            signaturePad.clear();
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const form = document.querySelector('form');
+        const signatureInput = document.getElementById('tanda_tangan');
+        const clearBtn = document.getElementById('clear-signature');
+
+        // Hapus TTD
+        clearBtn.addEventListener('click', () => {
+            signaturePad.clear();
+            signatureInput.value = "";
+        });
+
+        // Masukkan TTD ke input hidden saat form disubmit
+        form.addEventListener('submit', function(e) {
+            if (signaturePad.isEmpty()) {
+                e.preventDefault();
+                alert("Silakan bubuhkan tanda tangan terlebih dahulu.");
+            } else {
+                const dataURL = signaturePad.toDataURL();
+                signatureInput.value = dataURL;
+            }
+        });
+    });
+</script>
 @endsection

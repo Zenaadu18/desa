@@ -27,10 +27,20 @@ class AdminPengajuanController extends Controller
 
     // Melihat detail isi pengajuan dan file lampiran
     public function show($id)
-    {
-        $pengajuan = Pengajuan::with(['user', 'layanan', 'detail', 'lampiran'])->findOrFail($id);
-        return view('admin.pengajuan.show', compact('pengajuan'));
+{
+    // Mengambil data lengkap beserta relasi
+    $pengajuan = Pengajuan::with(['user', 'layanan', 'detail', 'lampiran'])->findOrFail($id);
+    
+    // Decode data_form agar bisa di-looping di view admin
+    $dataForm = [];
+    if ($pengajuan->detail && $pengajuan->detail->data_form) {
+        $dataForm = is_array($pengajuan->detail->data_form) 
+                    ? $pengajuan->detail->data_form 
+                    : json_decode($pengajuan->detail->data_form, true);
     }
+
+    return view('admin.pengajuan.show', compact('pengajuan', 'dataForm'));
+}
 
     // Update Status (Terima/Tolak/Selesai)
     public function updateStatus(Request $request, $id)
@@ -53,15 +63,25 @@ class AdminPengajuanController extends Controller
     // Fungsi Generate PDF Surat Permohonan
 public function downloadSurat($id)
 {
+    // 1. Panggil relasi lengkap (user, layanan, detail)
     $pengajuan = Pengajuan::with(['user', 'layanan', 'detail'])->findOrFail($id);
     
-    // Kita buat view khusus untuk format suratnya
-    $pdf = Pdf::loadView('admin.pengajuan.cetak_pdf', compact('pengajuan'));
+    // 2. Olah data form dari JSON menjadi array
+    $dataForm = [];
+    if ($pengajuan->detail && $pengajuan->detail->data_form) {
+        $dataForm = is_array($pengajuan->detail->data_form) 
+                    ? $pengajuan->detail->data_form 
+                    : json_decode($pengajuan->detail->data_form, true);
+    }
     
-    // Nama file: permohonan_nama_jenis.pdf
+    // 3. Pastikan $dataForm dimasukkan ke dalam compact() agar terkirim ke view
+    $pdf = Pdf::loadView('admin.pengajuan.cetak_pdf', compact('pengajuan', 'dataForm'));
+    
+    // 4. Set format kertas jika perlu (Opsional, default A4)
+    $pdf->setPaper('a4', 'portrait');
+    
     return $pdf->download('surat_permohonan_'.$pengajuan->user->name.'.pdf');
 }
-
 // Fungsi Download Lampiran Satuan
 // Jangan lupa import modelnya di bagian atas controller:
 // use App\Models\LampiranPengajuan;
