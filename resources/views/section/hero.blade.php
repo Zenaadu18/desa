@@ -1,128 +1,84 @@
-{{-- 1. HERO SLIDER (GALERI) - Glassmorphism Style --}}
-<section class="py-8 px-4 md:px-12 ">
-    <div class="container mx-auto">
-        <div class="relative h-[400px] md:h-[550px] 
-                overflow-hidden group rounded-[2rem] shadow-2xl 
-                shadow-blue-200/50 border-4 border-white">
+<section class="py-10 lg:py-12">
+    <div class="civic-container">
+        <x-section-header
+            eyebrow="Dokumentasi Kegiatan"
+            title="Galeri Desa Terbaru"
+            subtitle="Rekam kegiatan pemerintahan, pembangunan, dan kebersamaan warga Desa Camplong II."
+            :actionHref="route('galeri.index')"
+            actionLabel="Semua Galeri"
+        />
 
-            <div id="hero-slider" class="relative w-full h-full bg-blue-100">
-                @forelse($galeris as $index => $galeri)
-                <div
-                    class="my-slide absolute inset-0 transition-opacity duration-1000 ease-in-out {{ $index == 0 ? 'opacity-100' : 'opacity-0' }}">
-
-                    {{-- Overlay Gradien Biru Muda Manis --}}
-                    <div
-                        class="absolute inset-0 bg-gradient-to-tr from-blue-600/60 via-blue-400/30 to-transparent z-10">
-                    </div>
-
-                    <img src="{{ asset('storage/galeri/' . $galeri->foto) }}"
-                        loading="{{ $index == 0 ? 'eager' : 'lazy' }}"
-                        fetchpriority="{{ $index == 0 ? 'high' : 'auto' }}"
-                        class="w-full h-full object-cover transform scale-100 group-hover:scale-105 transition-transform duration-[7000ms]"
+        <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 h-[320px] sm:h-[420px] lg:h-[480px]"
+            x-data="{
+                active: 0,
+                total: {{ $galeris->count() }},
+                next() { if (this.total > 0) this.active = (this.active + 1) % this.total; },
+                prev() { if (this.total > 0) this.active = (this.active - 1 + this.total) % this.total; }
+            }">
+            @forelse($galeris as $index => $galeri)
+                @php
+                    $fotoPath = str_starts_with($galeri->foto, 'galeri/') ? asset('storage/' . $galeri->foto) : asset('storage/galeri/' . $galeri->foto);
+                @endphp
+                <div x-show="active === {{ $index }}"
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0"
+                    x-transition:enter-end="opacity-100"
+                    class="absolute inset-0">
+                    <img src="{{ $fotoPath }}"
+                        width="1280" height="720"
+                        loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
+                        decoding="async"
+                        class="w-full h-full object-cover"
                         alt="{{ $galeri->judul }}">
 
-                    {{-- Caption Glassmorphism --}}
-                    <div class="absolute bottom-12 left-0 w-full z-20 px-6 md:px-16">
-                        <div class="max-w-3xl">
-                            <h1 class="text-white text-xl md:text-3xl font-black leading-tight drop-shadow-lg italic">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" aria-hidden="true"></div>
+
+                    <div class="absolute inset-x-0 bottom-0 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div class="max-w-2xl">
+                            <p class="text-xs font-medium text-amber-400 mb-1.5">
+                                {{ $galeri->created_at ? $galeri->created_at->translatedFormat('d M Y') : 'Dokumentasi Desa' }}
+                            </p>
+                            <h3 class="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-snug">
                                 {{ $galeri->judul }}
-                            </h1>
-
-                            <div class="mt-6">
-                                <a href="#"
-                                    class="bg-white text-blue-600 px-6 py-3 rounded-xl font-bold text-sm hover:bg-orange-500 hover:text-white transition-all shadow-lg inline-flex items-center gap-2">
-                                    Lihat di Galeri <i class="fas fa-arrow-right text-xs"></i>
-                                </a>
-                            </div>
+                            </h3>
                         </div>
-                    </div>
-                </div>
-                @empty
-                <div class="w-full h-full bg-gradient-to-br from-blue-100 to-blue-300 flex items-center justify-center">
-                    <div class="text-center">
-                        <i class="fas fa-image text-blue-400 text-5xl mb-4"></i>
-                        <p class="text-blue-600 font-bold">Belum ada dokumentasi desa</p>
-                    </div>
-                </div>
-                @endforelse
-            </div>
 
-            {{-- Navigation Dots Bergaya Modern --}}
-            <div class="absolute bottom-8 right-12 flex space-x-2 z-30">
-                @foreach($galeris as $index => $galeri)
-                <button type="button" onclick="setSlide({{ $index }})"
-                    class="nav-dot h-2 rounded-full transition-all duration-500 {{ $index == 0 ? 'w-10 bg-white shadow-lg' : 'w-2 bg-white/40 hover:bg-white/60' }}">
-                </button>
-                @endforeach
-            </div>
+                        <a href="{{ route('galeri.show', $galeri->id) }}"
+                            class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 hover:bg-amber-500 hover:text-white transition-colors shrink-0 self-start sm:self-auto">
+                            <span>Lihat Detail</span>
+                            <i class="fas fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            @empty
+                <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 p-8 text-center">
+                    <i class="fas fa-images text-4xl mb-3" aria-hidden="true"></i>
+                    <p class="text-sm font-medium text-slate-300">Belum ada dokumentasi kegiatan desa.</p>
+                </div>
+            @endforelse
+
+            @if($galeris->count() > 1)
+                <div class="absolute top-4 right-4 flex items-center gap-2 z-20">
+                    <button type="button" @click="prev()" aria-label="Slide galeri sebelumnya"
+                        class="w-10 h-10 rounded-xl bg-slate-900/75 border border-white/15 text-white hover:bg-slate-900 flex items-center justify-center transition-colors">
+                        <i class="fas fa-chevron-left text-xs" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" @click="next()" aria-label="Slide galeri berikutnya"
+                        class="w-10 h-10 rounded-xl bg-slate-900/75 border border-white/15 text-white hover:bg-slate-900 flex items-center justify-center transition-colors">
+                        <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex items-center gap-1.5 z-20">
+                    @foreach($galeris as $index => $galeri)
+                        <button type="button" @click="active = {{ $index }}"
+                            aria-label="Pilih slide {{ $index + 1 }}"
+                            class="h-1.5 rounded-full transition-all"
+                            :class="active === {{ $index }} ? 'w-6 bg-amber-400' : 'w-2 bg-white/40 hover:bg-white/70'">
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </div>
 </section>
-
-@push('scripts')
-<script>
-    // --- Logic untuk Hero Slider (PERTАНANKAN ASLI ANDA) ---
-    let currentSlide = 0;
-    const slides = document.querySelectorAll('.my-slide');
-    const dots = document.querySelectorAll('.nav-dot');
-
-    if(slides.length > 0) {
-        function setSlide(index) {
-            slides[currentSlide].classList.replace('opacity-100', 'opacity-0');
-            if(dots.length > 0) dots[currentSlide].classList.replace('bg-white', 'bg-white/30');
-            
-            currentSlide = index;
-            
-            slides[currentSlide].classList.replace('opacity-0', 'opacity-100');
-            if(dots.length > 0) dots[currentSlide].classList.replace('bg-white/30', 'bg-white');
-        }
-
-        setInterval(() => {
-            let next = (currentSlide + 1) % slides.length;
-            setSlide(next);
-        }, 5000);
-    }
-
-    // --- Logic untuk News Slider (DIPERBAIKI AGAR PAS 3 DI TENGAH) ---
-    let scrollPos = 0;
-    const wrapper = document.getElementById('news-wrapper');
-
-    function moveNews(direction) {
-        if (!wrapper) return;
-
-        const firstCard = wrapper.querySelector('.news-card');
-        if (!firstCard) return;
-
-        // Gunakan getBoundingClientRect untuk presisi pixel
-        const cardStyle = window.getComputedStyle(firstCard);
-        const marginRight = parseFloat(cardStyle.marginRight) || 24; // ambil gap dari tailwind gap-6
-        const cardFullWidth = firstCard.getBoundingClientRect().width + 24; 
-        
-        const containerVisibleWidth = wrapper.parentElement.offsetWidth;
-        const totalContentWidth = wrapper.scrollWidth;
-        const maxScroll = totalContentWidth - containerVisibleWidth;
-
-        if (direction === 'next') {
-            if (scrollPos >= maxScroll - 5) {
-                scrollPos = 0;
-            } else {
-                scrollPos = Math.min(scrollPos + cardFullWidth, maxScroll);
-            }
-        } else {
-            if (scrollPos <= 5) {
-                scrollPos = maxScroll;
-            } else {
-                scrollPos = Math.max(scrollPos - cardFullWidth, 0);
-            }
-        }
-        
-        wrapper.style.transform = `translateX(-${scrollPos}px)`;
-    }
-
-    // Reset posisi saat resize layar
-    window.addEventListener('resize', () => {
-        scrollPos = 0;
-        if(wrapper) wrapper.style.transform = `translateX(0px)`;
-    });
-</script>
-@endpush

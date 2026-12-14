@@ -1,40 +1,50 @@
 @extends('layouts.app')
+
 @section('no-hero')
 @endsection
 
 @section('content')
-<div class="bg-gray-50 py-16">
-    <div class="container mx-auto px-4 md:px-20">
-        <h1 class="text-3xl font-black text-blue-900 text-center mb-12">Galeri Foto Desa Camplong 2</h1>
-        
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {{-- Loop menggunakan variabel $galeris dari database --}}
-            @foreach($galeris as $item)
-            <a href="{{ route('galeri.show', $item->id) }}" class="group bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all">
-                <div class="h-56 overflow-hidden bg-gray-200">
-                    {{-- PERUBAHAN: Mengambil foto dari storage --}}
-                    <img src="{{ asset('storage/galeri/'.$item->foto) }}" 
-                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                         alt="{{ $item->judul }}">
-                </div>
-                <div class="p-6">
-                    <h3 class="font-bold text-gray-800 text-sm uppercase leading-snug mb-8 h-10 line-clamp-2">
-                        {{ $item->judul }}
-                    </h3>
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
-                            <i class="fas fa-user text-[10px] text-gray-400"></i>
-                        </div>
-                        <div class="text-[10px]">
-                            {{-- Menampilkan info statis atau dari kolom lain jika ada --}}
-                            <p class="font-bold text-gray-600 uppercase">Written by Admin</p>
-                            <p class="text-gray-400">on {{ $item->created_at->format('M d, Y') }}</p>
+<div class="bg-slate-50 min-h-screen pb-20">
+    <x-page-header
+        eyebrow="Dokumentasi Desa"
+        title="Galeri Foto Camplong II"
+        subtitle="Arsip visual kegiatan masyarakat dan program pembangunan desa."
+        :breadcrumbs="[['label' => 'Galeri']]"
+    />
+
+    <div class="civic-container -mt-10 relative z-20 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @forelse($galeris as $item)
+                @php
+                    $fotoPath = str_starts_with($item->foto, 'galeri/') ? asset('storage/' . $item->foto) : asset('storage/galeri/' . $item->foto);
+                @endphp
+                <a href="{{ route('galeri.show', $item->id) }}" class="civic-card-interactive overflow-hidden flex flex-col">
+                    <div class="aspect-[16/10] bg-slate-100 overflow-hidden">
+                        <img src="{{ $fotoPath }}" width="640" height="400" loading="lazy" decoding="async"
+                            class="w-full h-full object-cover" alt="{{ $item->judul }}">
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                        <h2 class="text-base font-bold text-slate-900 line-clamp-2 leading-snug">{{ $item->judul }}</h2>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span>Admin Desa</span>
+                            <time datetime="{{ $item->created_at->toDateString() }}" class="tabular-nums">
+                                {{ $item->created_at->translatedFormat('d M Y') }}
+                            </time>
                         </div>
                     </div>
+                </a>
+            @empty
+                <div class="col-span-full civic-card p-12 text-center">
+                    <p class="text-sm font-medium text-slate-500">Belum ada foto di galeri desa.</p>
                 </div>
-            </a>
-            @endforeach
+            @endforelse
         </div>
+
+        @if(method_exists($galeris, 'links') && $galeris->hasPages())
+            <div class="civic-card p-4">
+                {{ $galeris->links() }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection

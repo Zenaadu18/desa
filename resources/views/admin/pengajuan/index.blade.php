@@ -3,91 +3,95 @@
 @section('title', 'Daftar Pengajuan Warga')
 
 @section('content')
-<div class="p-6 bg-slate-50 min-h-screen">
-    <div class="flex justify-between items-center mb-8">
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-black text-slate-800 uppercase tracking-tight">Permohonan Masuk</h1>
-            <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Kelola dan proses pengajuan surat dari warga Desa</p>
+            <h2 class="text-xl font-bold text-slate-900">Permohonan Layanan Masuk</h2>
+            <p class="text-sm text-slate-600 mt-0.5">Verifikasi berkas dan perbarui status pengajuan surat warga Desa Camplong II.</p>
         </div>
-        <div class="px-4 py-2 bg-white rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Total Pengajuan</span>
-            <span class="text-lg font-bold text-blue-600">{{ $pengajuanMasuk->total() }}</span>
+        <div class="civic-card px-4 py-2.5 shrink-0">
+            <span class="text-xs text-slate-500">Total Pengajuan:</span>
+            <span class="ml-1.5 text-base font-bold text-blue-700 tabular-nums">{{ $pengajuanMasuk->total() }}</span>
         </div>
     </div>
 
-    {{-- Tabel Pengajuan --}}
-    <div class="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">
+    <div class="civic-card overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-50/50">
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100">Pemohon</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100">Jenis Layanan</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100">Tgl Pengajuan</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100 text-center">Status</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100 text-right">Aksi</th>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                        <th class="px-5 py-3.5">Pemohon</th>
+                        <th class="px-5 py-3.5">Jenis Layanan</th>
+                        <th class="px-5 py-3.5">Tanggal</th>
+                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-5 py-3.5 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-50">
+                <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse($pengajuanMasuk as $item)
-                    <tr class="hover:bg-blue-50/30 transition-all group">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 font-bold group-hover:bg-blue-600 group-hover:text-white transition-all">
-                                    {{ substr($item->user->name, 0, 1) }}
+                        @php
+                            $statusEnum = $item->status instanceof \App\Enums\StatusPengajuan
+                                ? $item->status
+                                : \App\Enums\StatusPengajuan::tryFrom((string) $item->status);
+                            $statusVal = $statusEnum?->value ?? (string) $item->status;
+                            $statusLabel = $statusEnum?->label() ?? ucfirst($statusVal);
+                            $badgeClass = match($statusVal) {
+                                'diproses' => 'bg-blue-50 text-blue-700 border-blue-200',
+                                'selesai' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                'ditolak' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                default => 'bg-amber-50 text-amber-700 border-amber-200',
+                            };
+                            $userName = $item->user?->name ?? 'Akun Terhapus';
+                            $userNik = $item->user?->nik ?? '-';
+                        @endphp
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
+                                        {{ strtoupper(substr($userName, 0, 1)) }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-slate-900 truncate">{{ $userName }}</p>
+                                        <p class="text-xs text-slate-500 font-mono tabular-nums">NIK: {{ $userNik }}</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <div class="text-sm font-bold text-slate-800">{{ $item->user->name }}</div>
-                                    <div class="text-[10px] text-slate-400 font-black uppercase">NIK: {{ $item->user->nik }}</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4">
-                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-black uppercase tracking-wider border border-blue-100">
-                                {{ $item->layanan->nama_layanan ?? 'Umum' }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-xs font-bold text-slate-600">
-                            {{ $item->created_at->translatedFormat('d M Y') }}
-                        </td>
-                        <td class="px-6 py-4 text-center">
-                            @if($item->status == 'pending')
-                                <span class="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-[9px] font-black uppercase tracking-widest animate-pulse">Pending</span>
-                            @elseif($item->status == 'proses')
-                                <span class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-[9px] font-black uppercase tracking-widest">Diproses</span>
-                            @elseif($item->status == 'selesai')
-                                <span class="px-3 py-1 bg-green-100 text-green-600 rounded-full text-[9px] font-black uppercase tracking-widest">Selesai</span>
-                            @else
-                                <span class="px-3 py-1 bg-red-100 text-red-600 rounded-full text-[9px] font-black uppercase tracking-widest">Ditolak</span>
-                            @endif
-                        </td>
-                        <td class="px-6 py-4 text-right">
-                            <a href="{{ route('admin.pengajuan.show', $item->id) }}" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-600 transition-all shadow-md active:scale-95">
-                                <i class="fas fa-search-plus"></i> Periksa
-                            </a>
-                        </td>
-                    </tr>
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="inline-flex items-center rounded-md bg-slate-100 border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-800">
+                                    {{ $item->layanan?->nama_layanan ?? 'Umum' }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-4 text-xs text-slate-600 tabular-nums">
+                                {{ $item->created_at->translatedFormat('d M Y') }}
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-semibold {{ $badgeClass }}">
+                                    {{ $statusLabel }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-4 text-right">
+                                <a href="{{ route('admin.pengajuan.show', $item->id) }}" class="civic-btn-primary text-xs py-2 px-3.5">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                    <span>Periksa</span>
+                                </a>
+                            </td>
+                        </tr>
                     @empty
-                    <tr>
-                        <td colspan="5" class="px-6 py-20 text-center">
-                            <div class="flex flex-col items-center">
-                                <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4 text-slate-200">
-                                    <i class="fas fa-folder-open text-3xl"></i>
-                                </div>
-                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Belum ada permohonan masuk</p>
-                            </div>
-                        </td>
-                    </tr>
+                        <tr>
+                            <td colspan="5" class="px-5 py-16 text-center">
+                                <i class="fas fa-folder-open text-3xl text-slate-300 mb-3 block" aria-hidden="true"></i>
+                                <p class="text-sm font-medium text-slate-600">Belum ada permohonan surat masuk.</p>
+                            </td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        
-        {{-- Pagination --}}
+
         @if($pengajuanMasuk->hasPages())
-        <div class="p-6 bg-slate-50/50 border-t border-slate-100">
-            {{ $pengajuanMasuk->links() }}
-        </div>
+            <div class="px-5 py-4 bg-slate-50 border-t border-slate-200">
+                {{ $pengajuanMasuk->links() }}
+            </div>
         @endif
     </div>
 </div>

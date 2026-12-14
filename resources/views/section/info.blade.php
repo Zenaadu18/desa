@@ -1,68 +1,54 @@
-{{-- Info --}}
+@php
+    $announcementItems = ($infos ?? collect())->pluck('content')->filter()->values();
+    if ($announcementItems->isEmpty()) {
+        $announcementItems = collect(['Selamat datang di Portal Resmi Pemerintah Desa Camplong II, Kec. Fatuleu, Kab. Kupang.']);
+    }
+@endphp
 
-<div class="py-3 overflow-hidden">
-    <div class="container mx-auto px-4 md:px-12">
-        <div class="relative flex items-center bg-slate-50 rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-
-            <div class="z-10 bg-blue-600 text-white px-4 py-2 flex items-center gap-2 shadow-lg">
-                <i class="fas fa-bullhorn animate-pulse"></i>
-                <span class="font-bold text-xs uppercase tracking-wider">Info</span>
-                <div class="absolute -right-2 top-0 bottom-0 w-4 bg-blue-600 clip-path-arrow"></div>
+<section aria-label="Pengumuman Desa" class="py-3 bg-white border-b border-slate-200"
+    x-data="{
+        items: @js($announcementItems),
+        index: 0,
+        paused: false,
+        timer: null,
+        init() {
+            if (this.items.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                this.timer = setInterval(() => {
+                    if (!this.paused) this.next();
+                }, 6000);
+            }
+        },
+        next() { this.index = (this.index + 1) % this.items.length; },
+        prev() { this.index = (this.index - 1 + this.items.length) % this.items.length; }
+    }"
+    @mouseenter="paused = true"
+    @mouseleave="paused = false">
+    <div class="civic-container">
+        <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <span class="inline-flex items-center gap-1.5 rounded-lg bg-civic-navy px-2.5 py-1 text-[11px] font-semibold text-white shrink-0">
+                    <i class="fas fa-bullhorn text-amber-400 text-[10px]" aria-hidden="true"></i>
+                    <span>Info</span>
+                </span>
+                <p class="text-xs sm:text-sm font-medium text-slate-700 truncate" x-text="items[index]"></p>
             </div>
 
-            <div class="flex-1 overflow-hidden relative py-1">
-                <div class="animate-marquee whitespace-nowrap">
-                    @forelse($infos as $info)
-                        <span class="text-slate-700 text-sm font-medium mx-4">
-                            *** {{ $info->content }} ***
-                        </span>
-                    @empty
-                        {{-- Pesan default jika database kosong --}}
-                        <span class="text-slate-700 text-sm font-medium mx-4">
-                            *** Selamat Datang di Website Resmi Desa Camplong II ***
-                        </span>
-                    @endforelse
+            @if($announcementItems->count() > 1)
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" @click="prev()" aria-label="Pengumuman sebelumnya"
+                        class="w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-900 flex items-center justify-center transition-colors">
+                        <i class="fas fa-chevron-left text-[10px]" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" @click="paused = !paused" :aria-label="paused ? 'Lanjutkan putar info' : 'Jeda putar info'"
+                        class="w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-900 flex items-center justify-center transition-colors">
+                        <i class="fas text-[10px]" :class="paused ? 'fa-play' : 'fa-pause'" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" @click="next()" aria-label="Pengumuman berikutnya"
+                        class="w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-900 flex items-center justify-center transition-colors">
+                        <i class="fas fa-chevron-right text-[10px]" aria-hidden="true"></i>
+                    </button>
                 </div>
-            </div>
-
-            <div class="hidden md:flex items-center gap-2 px-4 text-slate-400 border-l border-slate-200">
-                <button class="hover:text-blue-600 transition-colors"><i class="fas fa-user-circle"></i></button>
-                <button class="hover:text-blue-600 transition-colors"><i class="fas fa-list-ul"></i></button>
-                <button class="hover:text-red-500 transition-colors"><i class="fas fa-lock"></i></button>
-            </div>
-
+            @endif
         </div>
     </div>
-</div>
-
-    <style>
-        [x-cloak] { display: none !important; }
-        
-        /* Tip: Tambahkan smooth scroll agar UX lebih futuristik */
-        html { scroll-behavior: smooth; }
-        .no-scroll { overflow: hidden; }
-        html, body {
-    max-width: 100%;
-    overflow-x: hidden;
-    margin: 0;
-    padding: 0;
-}
-@keyframes marquee {
-    0% { transform: translateX(100%); }
-    100% { transform: translateX(-100%); }
-}
-
-.animate-marquee {
-    display: inline-block;
-    white-space: nowrap;
-    animation: marquee 30s linear infinite;
-}
-
-/* Pause saat kursor diarahkan ke teks */
-.animate-marquee:hover {
-    animation-play-state: paused;
-}
-.clip-path-arrow {
-    clip-path: polygon(0 0, 0% 100%, 100% 50%);
-}
-    </style>
+</section>

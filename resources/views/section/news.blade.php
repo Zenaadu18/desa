@@ -1,142 +1,82 @@
-{{-- 2. BERITA TERKINI - Modern Card Slider (Balanced Version) --}}
-<section class="py-10 px-4 md:px-5 ">
-    <div class="container mx-auto ">
+<section class="py-10 lg:py-12 cv-auto">
+    <div class="civic-container">
+        <x-section-header
+            eyebrow="Warta Desa"
+            title="Berita & Informasi Terkini"
+            subtitle="Kabar resmi kegiatan, pengumuman, dan program kerja Pemerintah Desa Camplong II."
+            :actionHref="route('berita.index')"
+            actionLabel="Semua Berita"
+        />
 
-        <div class="relative mb-10">
-
-            {{-- TITLE CENTER --}}
-            <div class="text-center">
-                <h2 class="text-3xl font-black text-slate-800 tracking-tight uppercase italic">
-                    Berita <span class="text-blue-600">Terkini</span>
-                </h2>
-                <div class="w-24 h-1 bg-blue-600 mx-auto mt-2 rounded-full"></div>
-                
-            </div>
-
-            {{-- BUTTON KANAN --}}
-            <a href="{{ route('berita.index') }}"
-                class="absolute right-0 top-1/2 -translate-y-1/2 
-        hidden md:flex group text-xs font-bold text-blue-600 hover:text-blue-800 transition-all uppercase tracking-widest items-center bg-blue-50 px-4 py-2 rounded-lg">
-                Lihat Semua
-                <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
-            </a>
-
-        </div>
-
-        {{-- Container Slider --}}
-        <div class="relative max-w-full mx-auto">
-
-            {{-- Tombol Navigasi (Dibuat lebih modern & clean) --}}
-            <button onclick="moveNews('prev')"
-                class="absolute -left-2 md:-left-6 top-1/2 -translate-y-1/2 z-30 bg-white/90 backdrop-blur-sm shadow-xl rounded-xl w-11 h-11 text-slate-600 hover:bg-blue-600 hover:text-white transition-all transform active:scale-90 border border-slate-100 flex items-center justify-center">
-                <i class="fas fa-chevron-left text-sm"></i>
-            </button>
-
-            <button onclick="moveNews('next')"
-                class="absolute -right-2 md:-right-6 top-1/2 -translate-y-1/2 z-30 bg-white/90 backdrop-blur-sm shadow-xl rounded-xl w-11 h-11 text-slate-600 hover:bg-blue-600 hover:text-white transition-all transform active:scale-90 border border-slate-100 flex items-center justify-center">
-                <i class="fas fa-chevron-right text-sm"></i>
-            </button>
-
-            {{-- Wrapper Slider --}}
-            <div class="w-full overflow-hidden">
-                {{-- gap-4 (16px) agar tidak terlalu lebar antar kartu --}}
-                <div id="news-wrapper" class="flex transition-transform duration-500 ease-in-out gap-4 py-4">
+        @if($beritas->isNotEmpty())
+            <div class="relative">
+                <div id="news-track" class="civic-snap-track pb-2">
                     @foreach($beritas as $item)
-                    {{-- md:w-[calc(20%-13px)] adalah rumus agar pas 5 kolom (100%/5) dikurangi kalkulasi gap --}}
-                    <div
-                        class="news-card w-[280px] md:w-[calc(20%-13px)] bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300 flex-shrink-0 flex flex-col group overflow-hidden">
-
-                        {{-- Foto --}}
-                        <div class="relative h-40 overflow-hidden">
-                            @if($item->gambar)
-                            <img src="{{ asset('storage/berita/' . $item->gambar) }}"
-                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
-                            @else
-                            <div class="w-full h-full bg-slate-100 flex items-center justify-center"><i
-                                    class="fas fa-image text-slate-300 text-2xl"></i></div>
-                            @endif
-                            <div
-                                class="absolute top-3 left-3 bg-blue-600 text-white text-[9px] font-bold px-2 py-1 rounded shadow-lg">
-                                {{ $item->created_at->format('d M') }}
+                        @php
+                            $gambarPath = $item->gambar
+                                ? (str_starts_with($item->gambar, 'berita/') ? asset('storage/' . $item->gambar) : asset('storage/berita/' . $item->gambar))
+                                : null;
+                        @endphp
+                        <article class="civic-snap-item w-[280px] sm:w-[320px] civic-card-interactive overflow-hidden flex flex-col">
+                            <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+                                @if($gambarPath)
+                                    <img src="{{ $gambarPath }}" width="640" height="400" loading="lazy" decoding="async"
+                                        alt="{{ $item->judul }}"
+                                        class="w-full h-full object-cover">
+                                @else
+                                    <div class="w-full h-full flex items-center justify-center text-slate-300">
+                                        <i class="fas fa-newspaper text-3xl" aria-hidden="true"></i>
+                                    </div>
+                                @endif
                             </div>
-                        </div>
 
-                        {{-- Konten --}}
-                        <div class="p-4 flex flex-col flex-grow">
-                            <h3 class="font-bold text-slate-800 text-sm mb-2 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors"
-                                style="min-height: 2.5rem;">
-                                {{ $item->judul }}
-                            </h3>
-                            <p class="text-slate-500 text-[11px] mb-4 line-clamp-2 leading-relaxed flex-grow">
-                                {{ Str::limit(strip_tags($item->konten), 60) }}
-                            </p>
-                            <div class="pt-3 border-t border-slate-50">
-                                <a href="{{ route('berita.show', $item->slug) }}"
-                                    class="text-blue-600 font-black text-[9px] uppercase tracking-tighter flex items-center justify-between group/btn">
-                                    Selengkapnya
-                                    <i
-                                        class="fas fa-arrow-right group-hover/btn:translate-x-1 transition-transform"></i>
-                                </a>
+                            <div class="p-5 flex flex-col flex-1">
+                                <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">
+                                    <span class="font-semibold text-blue-700">{{ $item->kategori ?? 'Berita' }}</span>
+                                    <time datetime="{{ $item->created_at->toDateString() }}" class="tabular-nums">
+                                        {{ $item->created_at->translatedFormat('d M Y') }}
+                                    </time>
+                                </div>
+
+                                <h3 class="text-base font-bold text-slate-900 leading-snug line-clamp-2 mb-2">
+                                    <a href="{{ route('berita.show', $item->slug) }}" class="hover:text-blue-700 transition-colors">
+                                        {{ $item->judul }}
+                                    </a>
+                                </h3>
+
+                                <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed flex-1">
+                                    {{ Str::limit(strip_tags($item->konten), 90) }}
+                                </p>
+
+                                <div class="mt-4 pt-3 border-t border-slate-100">
+                                    <a href="{{ route('berita.show', $item->slug) }}"
+                                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900">
+                                        <span>Baca selengkapnya</span>
+                                        <i class="fas fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                                    </a>
+                                </div>
                             </div>
-                        </div>
-                    </div>
+                        </article>
                     @endforeach
                 </div>
+
+                <div class="mt-4 flex justify-end gap-2">
+                    <button type="button" onclick="document.getElementById('news-track').scrollBy({ left: -340, behavior: 'smooth' })"
+                        aria-label="Geser berita ke kiri"
+                        class="civic-btn-secondary w-10 h-10 p-0">
+                        <i class="fas fa-chevron-left text-xs" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" onclick="document.getElementById('news-track').scrollBy({ left: 340, behavior: 'smooth' })"
+                        aria-label="Geser berita ke kanan"
+                        class="civic-btn-secondary w-10 h-10 p-0">
+                        <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
-        </div>
+        @else
+            <div class="civic-card p-10 text-center">
+                <p class="text-sm font-medium text-slate-500">Belum ada berita yang diterbitkan.</p>
+            </div>
+        @endif
     </div>
 </section>
-
-@push('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        let scrollPos = 0;
-        const wrapper = document.getElementById('news-wrapper');
-
-        window.moveNews = function(direction) {
-            if (!wrapper) return;
-
-            const cards = wrapper.querySelectorAll('.news-card');
-            if (cards.length === 0) return;
-
-            // 1. Kalkulasi Lebar
-            const firstCard = cards[0];
-            const gap = 16; // sesuai gap-4 tailwind
-            const cardFullWidth = firstCard.offsetWidth + gap;
-            
-            const containerVisibleWidth = wrapper.parentElement.offsetWidth;
-            const totalContentWidth = wrapper.scrollWidth;
-            
-            // maxScroll adalah batas mentok kanan secara fisik
-            const maxScroll = totalContentWidth - containerVisibleWidth;
-
-            // 2. Logika Navigasi
-            if (direction === 'next') {
-                // Jika sudah di ujung atau sisa sedikit, balik ke nol
-                if (scrollPos >= maxScroll - 10) { 
-                    scrollPos = 0;
-                } else {
-                    // Geser 1 kartu
-                    scrollPos = Math.min(scrollPos + cardFullWidth, maxScroll);
-                }
-            } else {
-                // Jika di awal, langsung lompat ke paling ujung
-                if (scrollPos <= 10) {
-                    scrollPos = maxScroll;
-                } else {
-                    scrollPos = Math.max(scrollPos - cardFullWidth, 0);
-                }
-            }
-            
-            // 3. Eksekusi Gerak
-            wrapper.style.transform = `translateX(-${scrollPos}px)`;
-        };
-
-        // Otomatis reset jika ukuran layar berubah (biar tidak berantakan)
-        window.addEventListener('resize', () => {
-            scrollPos = 0;
-            wrapper.style.transform = `translateX(0px)`;
-        });
-    });
-</script>
-@endpush

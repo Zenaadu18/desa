@@ -1,144 +1,138 @@
 @extends('layouts.admin')
 
-@section('title', 'Manajemen Otoritas & Log')
+@section('title', 'Manajemen Admin & Log')
 
 @section('content')
-<div class="space-y-10 pb-10">
-    {{-- Notifikasi --}}
-    @if(session('success'))
-        <div class="bg-emerald-500 text-white p-4 rounded-2xl shadow-lg shadow-emerald-500/20 animate-fade-in-down flex items-center">
-            <i class="fas fa-check-circle mr-3 text-lg"></i>
-            <span class="font-bold text-sm">{{ session('success') }}</span>
-        </div>
-    @endif
-
-    {{-- HEADER SECTION --}}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="space-y-8 pb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h3 class="text-2xl font-black text-slate-800 tracking-tighter">MANAJEMEN ADMINISTRATOR</h3>
-            <p class="text-sm text-slate-500 font-medium italic">Otoritas akses sistem BAPENDA NTT</p>
+            <h2 class="text-xl font-bold text-slate-900">Manajemen Administrator</h2>
+            <p class="text-sm text-slate-600 mt-0.5">Kelola akun pengelola sistem Website Desa Camplong II.</p>
         </div>
-        <button onclick="openModal('modalTambah')" 
-                class="flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded-2xl shadow-xl shadow-blue-600/20 transition-all hover:-translate-y-1 active:scale-95 font-bold text-xs uppercase tracking-widest">
-            <i class="fas fa-user-plus"></i>
+        <button type="button" onclick="openDialog('modalTambah')" class="civic-btn-primary shrink-0 self-start sm:self-auto">
+            <i class="fas fa-user-plus text-xs" aria-hidden="true"></i>
             <span>Daftarkan Admin</span>
         </button>
     </div>
 
-    {{-- TABEL DAFTAR ADMIN --}}
-    <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
+    <div class="civic-card overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-100">
-                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Profil Pengguna</th>
-                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Level Akses</th>
-                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right">Manajemen</th>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                        <th class="px-6 py-3.5">Pengguna</th>
+                        <th class="px-6 py-3.5">Peran</th>
+                        <th class="px-6 py-3.5 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 font-bold">
-                    {{-- User Login (Self) --}}
+                <tbody class="divide-y divide-slate-100 text-sm">
                     <tr class="bg-blue-50/40">
-                        <td class="px-8 py-5">
-                            <div class="flex items-center space-x-4">
-                                <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=1e3a8a&color=fff&bold=true" class="w-11 h-11 rounded-2xl shadow-md border-2 border-white">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-civic-navy text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                </div>
                                 <div>
-                                    <p class="text-sm text-slate-800">{{ auth()->user()->name }} <span class="ml-2 text-[9px] bg-blue-600 text-white px-2 py-0.5 rounded-full">SAYA</span></p>
-                                    <p class="text-xs text-slate-400 font-normal tracking-tight">{{ auth()->user()->email }}</p>
+                                    <p class="font-semibold text-slate-900">
+                                        {{ auth()->user()->name }}
+                                        <span class="ml-1.5 rounded-md bg-blue-700 px-2 py-0.5 text-[10px] font-semibold text-white">Anda</span>
+                                    </p>
+                                    <p class="text-xs text-slate-500">{{ auth()->user()->email }}</p>
                                 </div>
                             </div>
                         </td>
-                        <td class="px-8 py-5">
-                            <span class="text-[10px] px-3 py-1 bg-white border border-blue-200 text-blue-600 rounded-lg shadow-sm">
+                        <td class="px-6 py-4">
+                            <span class="rounded-md border border-blue-200 bg-white px-2.5 py-1 text-xs font-semibold text-blue-700 capitalize">
                                 {{ str_replace('_', ' ', auth()->user()->role) }}
                             </span>
                         </td>
-                        <td class="px-8 py-5 text-right">
-                            <i class="fas fa-user-shield text-blue-300"></i>
+                        <td class="px-6 py-4 text-right text-slate-400">
+                            <i class="fas fa-user-shield" aria-hidden="true"></i>
                         </td>
                     </tr>
 
-                    {{-- Admin Lainnya --}}
                     @foreach($users as $user)
-                    <tr class="hover:bg-slate-50/50 transition-colors group">
-                        <td class="px-8 py-5">
-                            <div class="flex items-center space-x-4">
-                                <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=64748b&color=fff" class="w-11 h-11 rounded-2xl shadow-sm grayscale group-hover:grayscale-0 transition-all">
-                                <div>
-                                    <p class="text-sm text-slate-700">{{ $user->name }}</p>
-                                    <p class="text-xs text-slate-400 font-normal">{{ $user->email }}</p>
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">
+                                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-slate-900">{{ $user->name }}</p>
+                                        <p class="text-xs text-slate-500">{{ $user->email }}</p>
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
-                        <td class="px-8 py-5">
-                            <span class="text-[10px] px-3 py-1 {{ $user->role == 'super_admin' ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-600' }} rounded-lg uppercase">
-                                {{ str_replace('_', ' ', $user->role) }}
-                            </span>
-                        </td>
-                        <td class="px-8 py-5 text-right space-x-2">
-                            <button onclick="openEditModal({{ $user->id }}, '{{ $user->name }}', '{{ $user->email }}', '{{ $user->role }}')" 
-                                    class="p-2.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all active:scale-90">
-                                <i class="fas fa-edit"></i>
-                            </button>
-                            <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus akses admin ini?')">
-                                @csrf @method('DELETE')
-                                <button class="p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all active:scale-90">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="rounded-md px-2.5 py-1 text-xs font-semibold capitalize {{ $user->role === 'super_admin' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
+                                    {{ str_replace('_', ' ', $user->role) }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center justify-end gap-2">
+                                    <button type="button"
+                                        onclick="openEditModal({{ $user->id }}, {{ Js::from($user->name) }}, {{ Js::from($user->email) }}, {{ Js::from($user->role) }})"
+                                        aria-label="Edit {{ $user->name }}"
+                                        class="civic-btn-secondary w-9 h-9 p-0">
+                                        <i class="fas fa-edit text-xs text-blue-700" aria-hidden="true"></i>
+                                    </button>
+                                    <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST"
+                                        onsubmit="return confirm('Hapus akses admin ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" aria-label="Hapus {{ $user->name }}"
+                                            class="civic-btn-secondary w-9 h-9 p-0 hover:border-rose-200 hover:bg-rose-50">
+                                            <i class="fas fa-trash text-xs text-rose-600" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
     </div>
 
-    {{-- TABEL LOG AKTIVITAS --}}
-    <div class="bg-slate-900 rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-800">
-        <div class="p-8 border-b border-slate-800 flex items-center justify-between">
+    <div class="rounded-2xl bg-slate-900 text-slate-200 border border-slate-800 overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
             <div>
-                <h4 class="text-lg font-black text-white tracking-tighter">LOG AKTIVITAS SISTEM</h4>
-                <p class="text-xs text-slate-500 font-bold uppercase tracking-[0.2em]">Audit Trail / Keamanan</p>
+                <h3 class="text-base font-bold text-white">Log Aktivitas Sistem</h3>
+                <p class="text-xs text-slate-400">Audit trail autentikasi dan perubahan akun admin</p>
             </div>
-            <div class="p-3 bg-slate-800 text-slate-400 rounded-2xl">
-                <i class="fas fa-history"></i>
-            </div>
+            <i class="fas fa-history text-slate-400" aria-hidden="true"></i>
         </div>
+
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-950/50">
-                        <th class="px-8 py-4 text-[10px] font-black text-slate-600 uppercase tracking-widest">Waktu</th>
-                        <th class="px-8 py-4 text-[10px] font-black text-slate-600 uppercase tracking-widest">Eksekutor</th>
-                        <th class="px-8 py-4 text-[10px] font-black text-slate-600 uppercase tracking-widest">Aktivitas</th>
-                        <th class="px-8 py-4 text-[10px] font-black text-slate-600 uppercase tracking-widest">Keterangan</th>
+                    <tr class="bg-slate-950/50 text-xs font-semibold text-slate-400">
+                        <th class="px-6 py-3.5">Waktu</th>
+                        <th class="px-6 py-3.5">Eksekutor</th>
+                        <th class="px-6 py-3.5">Aktivitas</th>
+                        <th class="px-6 py-3.5">Keterangan</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800 font-medium">
+                <tbody class="divide-y divide-slate-800 text-xs">
                     @forelse($logs as $log)
-                    <tr class="hover:bg-slate-800/30 transition-colors">
-                        <td class="px-8 py-4 text-[11px] text-slate-500 font-mono">{{ $log->created_at->format('d M / H:i:s') }}</td>
-                        <td class="px-8 py-4">
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs text-blue-400 font-black tracking-tight">{{ $log->user->name ?? 'System' }}</span>
-                            </div>
-                        </td>
-                        <td class="px-8 py-4">
-                            <span class="px-2.5 py-1 text-[9px] font-black rounded-md uppercase tracking-tighter
-                                {{ str_contains($log->activity, 'HAPUS') ? 'bg-rose-500/10 text-rose-500' : 'bg-emerald-500/10 text-emerald-500' }}">
-                                {{ str_replace('_', ' ', $log->activity) }}
-                            </span>
-                        </td>
-                        <td class="px-8 py-4 text-[11px] text-slate-400 italic">
-                            {{ $log->description }}
-                            <span class="block text-[9px] text-slate-600 font-mono mt-1">IP: {{ $log->ip_address }}</span>
-                        </td>
-                    </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="px-6 py-3.5 font-mono text-slate-400 tabular-nums">{{ $log->created_at->format('d M H:i:s') }}</td>
+                            <td class="px-6 py-3.5 font-semibold text-blue-300">{{ $log->user?->name ?? 'System' }}</td>
+                            <td class="px-6 py-3.5">
+                                <span class="rounded-md px-2 py-0.5 font-semibold {{ str_contains($log->activity, 'HAPUS') ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300' }}">
+                                    {{ str_replace('_', ' ', $log->activity) }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-3.5 text-slate-300">
+                                {{ $log->description }}
+                                <span class="block text-[11px] text-slate-500 font-mono mt-0.5">IP: {{ $log->ip_address }}</span>
+                            </td>
+                        </tr>
                     @empty
-                    <tr>
-                        <td colspan="4" class="px-8 py-10 text-center text-slate-600 font-bold italic">Belum ada catatan aktivitas.</td>
-                    </tr>
+                        <tr>
+                            <td colspan="4" class="px-6 py-10 text-center text-slate-500">Belum ada catatan aktivitas.</td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
@@ -146,93 +140,132 @@
     </div>
 </div>
 
-{{-- MODAL TAMBAH --}}
-<div id="modalTambah" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md transition-all">
-    <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden animate-pop">
-        <form action="{{ route('admin.users.store') }}" method="POST" class="p-10">
-            @csrf
-            <h3 class="text-2xl font-black text-slate-800 mb-2 uppercase tracking-tighter">Admin Baru</h3>
-            <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mb-8">Informasi Kredensial Pengguna</p>
-            
-            <div class="space-y-5">
-                <input type="text" name="name" placeholder="Nama Lengkap" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-500 focus:bg-white font-bold transition-all text-slate-700" required>
-                <input type="email" name="email" placeholder="Email Instansi" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-500 focus:bg-white font-bold transition-all text-slate-700" required>
-                
+{{-- Native <dialog> Tambah Admin --}}
+<dialog id="modalTambah" closedby="any" aria-labelledby="tambah-admin-title" class="w-full max-w-md">
+    <form action="{{ route('admin.users.store') }}" method="POST" class="bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-5">
+        @csrf
+        <div class="flex items-start justify-between">
+            <div>
+                <h3 id="tambah-admin-title" class="text-lg font-bold text-slate-900">Daftarkan Admin Baru</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Lengkapi kredensial akun pengelola desa.</p>
+            </div>
+            <button type="button" onclick="closeDialog('modalTambah')" aria-label="Tutup dialog"
+                class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex items-center justify-center">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label for="add_name" class="civic-label">Nama Lengkap</label>
+                <input id="add_name" type="text" name="name" class="civic-input" placeholder="Nama lengkap" required>
+            </div>
+            <div>
+                <label for="add_email" class="civic-label">Email</label>
+                <input id="add_email" type="email" name="email" class="civic-input" placeholder="email@desacamplong2.id" required>
+            </div>
+            <div>
+                <label for="pass_tambah" class="civic-label">Password (Min. 8 Karakter)</label>
                 <div class="relative">
-                    <input type="password" id="pass_tambah" name="password" placeholder="Password (Min 8 Karakter)" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-500 focus:bg-white font-bold transition-all text-slate-700 pr-16" required>
-                    <button type="button" onclick="togglePass('pass_tambah', 'icon_tambah')" class="absolute right-6 top-4 text-slate-300 hover:text-blue-600">
-                        <i id="icon_tambah" class="fas fa-eye"></i>
+                    <input id="pass_tambah" type="password" name="password" class="civic-input pr-10" placeholder="Minimal 8 karakter" required>
+                    <button type="button" onclick="togglePass('pass_tambah', 'icon_tambah')" aria-label="Tampilkan password"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                        <i id="icon_tambah" class="fas fa-eye text-xs" aria-hidden="true"></i>
                     </button>
                 </div>
-
-                <select name="role" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-500 font-black text-slate-700">
-                    <option value="admin">ADMINISTRATOR</option>
-                    <option value="super_admin">SUPER ADMIN</option>
+            </div>
+            <div>
+                <label for="add_role" class="civic-label">Level Akses</label>
+                <select id="add_role" name="role" class="civic-input">
+                    <option value="admin">Administrator</option>
+                    <option value="super_admin">Super Admin</option>
                 </select>
             </div>
+        </div>
 
-            <div class="mt-10 flex gap-4 font-black text-[10px] tracking-widest">
-                <button type="button" onclick="closeModal('modalTambah')" class="flex-1 py-5 text-slate-400 bg-slate-100 rounded-2xl hover:bg-slate-200 transition-all uppercase">Batal</button>
-                <button type="submit" class="flex-1 py-5 bg-blue-600 text-white rounded-2xl shadow-xl shadow-blue-600/30 hover:bg-blue-700 transition-all active:scale-95 uppercase">Daftarkan Akun</button>
+        <div class="flex justify-end gap-3 pt-2">
+            <button type="button" onclick="closeDialog('modalTambah')" class="civic-btn-secondary">Batal</button>
+            <button type="submit" class="civic-btn-primary">Simpan Akun</button>
+        </div>
+    </form>
+</dialog>
+
+{{-- Native <dialog> Edit Admin --}}
+<dialog id="modalEdit" closedby="any" aria-labelledby="edit-admin-title" class="w-full max-w-md">
+    <form id="formEdit" method="POST" class="bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-5">
+        @csrf
+        @method('PUT')
+        <div class="flex items-start justify-between">
+            <div>
+                <h3 id="edit-admin-title" class="text-lg font-bold text-slate-900">Edit Akun Admin</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Perbarui profil atau peran administrator.</p>
             </div>
-        </form>
-    </div>
-</div>
+            <button type="button" onclick="closeDialog('modalEdit')" aria-label="Tutup dialog"
+                class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex items-center justify-center">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
 
-{{-- MODAL EDIT --}}
-<div id="modalEdit" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md transition-all">
-    <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden animate-pop">
-        <form id="formEdit" method="POST" class="p-10">
-            @csrf @method('PUT')
-            <h3 class="text-2xl font-black text-slate-800 mb-2 uppercase tracking-tighter text-orange-600">Edit Profil</h3>
-            <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mb-8">Pembaruan Otoritas Pengguna</p>
-            
-            <div class="space-y-5">
-                <input type="text" name="name" id="edit_name" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-orange-500 font-bold text-slate-700" required>
-                <input type="email" name="email" id="edit_email" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-orange-500 font-bold text-slate-700" required>
-                
+        <div class="space-y-4">
+            <div>
+                <label for="edit_name" class="civic-label">Nama Lengkap</label>
+                <input id="edit_name" type="text" name="name" class="civic-input" required>
+            </div>
+            <div>
+                <label for="edit_email" class="civic-label">Email</label>
+                <input id="edit_email" type="email" name="email" class="civic-input" required>
+            </div>
+            <div>
+                <label for="pass_edit" class="civic-label">Password Baru (Opsional)</label>
                 <div class="relative">
-                    <input type="password" id="pass_edit" name="password" placeholder="Ubah Password" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-orange-500 font-bold text-slate-700 pr-16">
-                    <button type="button" onclick="togglePass('pass_edit', 'icon_edit')" class="absolute right-6 top-4 text-slate-300 hover:text-orange-500">
-                        <i id="icon_edit" class="fas fa-eye"></i>
+                    <input id="pass_edit" type="password" name="password" class="civic-input pr-10" placeholder="Kosongkan jika tidak diubah">
+                    <button type="button" onclick="togglePass('pass_edit', 'icon_edit')" aria-label="Tampilkan password"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                        <i id="icon_edit" class="fas fa-eye text-xs" aria-hidden="true"></i>
                     </button>
                 </div>
-
-                <select name="role" id="edit_role" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-orange-500 font-black text-slate-700">
-                    <option value="admin">ADMINISTRATOR</option>
-                    <option value="super_admin">SUPER ADMIN</option>
+            </div>
+            <div>
+                <label for="edit_role" class="civic-label">Level Akses</label>
+                <select id="edit_role" name="role" class="civic-input">
+                    <option value="admin">Administrator</option>
+                    <option value="super_admin">Super Admin</option>
                 </select>
             </div>
+        </div>
 
-            <div class="mt-10 flex gap-4 font-black text-[10px] tracking-widest">
-                <button type="button" onclick="closeModal('modalEdit')" class="flex-1 py-5 text-slate-400 bg-slate-100 rounded-2xl hover:bg-slate-200 transition-all uppercase">Batal</button>
-                <button type="submit" class="flex-1 py-5 bg-orange-500 text-white rounded-2xl shadow-xl shadow-orange-500/30 hover:bg-orange-600 transition-all active:scale-95 uppercase">Simpan Perubahan</button>
-            </div>
-        </form>
-    </div>
-</div>
+        <div class="flex justify-end gap-3 pt-2">
+            <button type="button" onclick="closeDialog('modalEdit')" class="civic-btn-secondary">Batal</button>
+            <button type="submit" class="civic-btn-accent">Simpan Perubahan</button>
+        </div>
+    </form>
+</dialog>
 
+@push('scripts')
 <script>
-    function openModal(id) {
-        const modal = document.getElementById(id);
-        modal.classList.remove('hidden');
+    function openDialog(id) {
+        const dialog = document.getElementById(id);
+        if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
     }
 
-    function closeModal(id) {
-        const modal = document.getElementById(id);
-        modal.classList.add('hidden');
+    function closeDialog(id) {
+        document.getElementById(id)?.close();
     }
+
+    document.querySelectorAll('dialog').forEach((dlg) => {
+        dlg.addEventListener('click', (e) => {
+            if (e.target === dlg) dlg.close();
+        });
+    });
 
     function togglePass(inputId, iconId) {
         const input = document.getElementById(inputId);
         const icon = document.getElementById(iconId);
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.replace('fa-eye', 'fa-eye-slash');
-        } else {
-            input.type = 'password';
-            icon.classList.replace('fa-eye-slash', 'fa-eye');
-        }
+        if (!input || !icon) return;
+        const hidden = input.type === 'password';
+        input.type = hidden ? 'text' : 'password';
+        icon.classList.toggle('fa-eye', !hidden);
+        icon.classList.toggle('fa-eye-slash', hidden);
     }
 
     function openEditModal(id, name, email, role) {
@@ -240,15 +273,8 @@
         document.getElementById('edit_name').value = name;
         document.getElementById('edit_email').value = email;
         document.getElementById('edit_role').value = role;
-        openModal('modalEdit');
+        openDialog('modalEdit');
     }
 </script>
-
-<style>
-    @keyframes pop {
-        0% { transform: scale(0.95); opacity: 0; }
-        100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-pop { animation: pop 0.2s ease-out forwards; }
-</style>
+@endpush
 @endsection

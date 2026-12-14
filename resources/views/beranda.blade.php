@@ -1,149 +1,108 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="overflow-x-hidden w-full bg-gray-50">
-
-
+<div class="w-full bg-slate-50">
     @include('section.info')
-
     @include('section.hero')
-
     @include('section.pintasan')
-
     @include('section.news')
-
     @include('section.anggaran')
-
     @include('section.stat')
-
     @include('section.gempa')
 
+    <section id="map-section" class="py-10 lg:py-12 cv-auto">
+        <div class="civic-container">
+            <x-section-header
+                eyebrow="Geografis Desa"
+                title="Peta & Lokasi Kantor Desa"
+                subtitle="Titik lokasi Kantor Desa Camplong II serta batas wilayah administrasi."
+                :actionHref="route('profil.geografis')"
+                actionLabel="Profil Geografis"
+            />
 
-
-    <section id="map-section" class="py-12 bg-slate-50">
-        <div class="container mx-auto ">
-            <div class="relative mb-10">
-
-                {{-- TITLE CENTER --}}
-                <div class="text-center">
-                    <h2 class="text-3xl font-black text-slate-800 tracking-tight uppercase italic">
-                        Wilayah Administrasi <span class="text-blue-600">Desa Camplong 2</span>
-                    </h2>
-                    <div class="w-24 h-1 bg-blue-600 mx-auto mt-2 rounded-full"></div>
-
-                </div>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-                {{-- KARTU 1: LOKASI KANTOR (Interactive Map) --}}
-                {{-- Tambahkan wire:ignore jika menggunakan Livewire --}}
-                <div
-                    class="bg-white rounded-[32px] shadow-xl shadow-slate-200/50 border border-white overflow-hidden group">
-                    <div class="bg-gradient-to-r from-slate-800 to-slate-700 p-4 flex items-center gap-3">
-                        <div class="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center text-blue-400">
-                            <i class="fas fa-map-marker-alt text-sm"></i>
-                        </div>
-                        <h3 class="text-white font-black uppercase tracking-widest text-[11px]">Lokasi Kantor Desa</h3>
-                    </div>
-                    <div class="p-2" onmousedown="event.stopPropagation();">
-                        {{-- Kontainer Peta Kantor --}}
-                        <div id="map-kantor"
-                            class="w-full h-72 rounded-[24px] z-0 border border-slate-100 shadow-inner"></div>
-                    </div>
-                    <div class="p-4 bg-slate-50 flex justify-between items-center">
-                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-tight">Kec. Fatuleu, Kab.
-                            Kupang</p>
-                        {{-- Link Google Maps dengan Koordinat Presisi --}}
-                        <a href="https://www.google.com/maps/dir/?api=1&destination=-10.02238876624313, 123.92368075533834"
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {{-- Peta Interaktif Kantor --}}
+                <div class="civic-card overflow-hidden">
+                    <div class="px-5 py-3.5 bg-civic-navy text-white flex items-center justify-between">
+                        <h3 class="text-xs font-bold flex items-center gap-2">
+                            <i class="fas fa-map-marker-alt text-amber-400" aria-hidden="true"></i>
+                            <span>Lokasi Kantor Desa</span>
+                        </h3>
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=-10.02238876624313,123.92368075533834"
                             target="_blank" rel="noopener noreferrer"
-                            class="text-[10px] font-black text-blue-600 uppercase bg-blue-50 px-3 py-1.5 rounded-full hover:bg-blue-600 hover:text-white transition-all">
-                            Petunjuk Arah <i class="fas fa-directions ml-1 text-[8px]"></i>
+                            class="text-xs font-semibold text-amber-400 hover:underline">
+                            Petunjuk Arah <i class="fas fa-external-link-alt text-[10px] ml-1" aria-hidden="true"></i>
                         </a>
                     </div>
-                </div>
-
-                {{-- KARTU 2: PETA WILAYAH (Image Based) --}}
-                <div
-                    class="bg-white rounded-[32px] shadow-xl shadow-slate-200/50 border border-white overflow-hidden group">
-                    <div class="bg-gradient-to-r from-blue-700 to-blue-600 p-4 flex items-center gap-3">
-                        <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center text-white">
-                            <i class="fas fa-draw-polygon text-sm"></i>
-                        </div>
-                        <h3 class="text-white font-black uppercase tracking-widest text-[11px]">Wilayah Administrasi
-                            Camplong 2</h3>
+                    <div class="p-3" onmousedown="event.stopPropagation();">
+                        <div id="map-kantor" class="w-full h-72 rounded-xl border border-slate-200 z-0"></div>
                     </div>
-                    <div class="p-2">
-                        {{-- Menampilkan Gambar wilayah.png --}}
-                        <div class="w-full h-72 rounded-[24px] overflow-hidden border border-slate-100 relative group">
-                            <img src="{{ asset('img/wilayah.webp') }}" alt="Peta Wilayah Camplong 2" loading="lazy"
-                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-125 group-hover:cursor-zoom-in">
-                            <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-all"></div>
-                        </div>
-                    </div>
-                    <div class="p-4 bg-slate-50 flex justify-between items-center">
-                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-tight">Koordinat: 10°0'28"S
-                            123°55'35"E</p>
-                        <span
-                            class="text-[9px] font-black text-slate-400 uppercase tracking-widest underline decoration-blue-500/30">Peta
-                            Statis</span>
+                    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-600">
+                        Kec. Fatuleu, Kab. Kupang, Nusa Tenggara Timur
                     </div>
                 </div>
 
+                {{-- Peta Wilayah Administrasi --}}
+                <div class="civic-card overflow-hidden">
+                    <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+                        <h3 class="text-xs font-bold flex items-center gap-2">
+                            <i class="fas fa-draw-polygon text-blue-400" aria-hidden="true"></i>
+                            <span>Peta Wilayah Administrasi</span>
+                        </h3>
+                        <span class="text-[11px] text-slate-300 tabular-nums">10°0'28"S 123°55'35"E</span>
+                    </div>
+                    <div class="p-3">
+                        <div class="w-full h-72 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                            <img src="{{ asset('img/wilayah.webp') }}" width="800" height="500" loading="lazy" decoding="async"
+                                alt="Peta Wilayah Administrasi Desa Camplong II"
+                                class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-600">
+                        Peta Administrasi Desa Camplong II
+                    </div>
+                </div>
             </div>
         </div>
     </section>
-
-
-
-
 </div>
 @endsection
+
+@push('scripts')
 <script>
-window.addEventListener('load', () => {
+    window.addEventListener('load', () => {
+        const container = document.getElementById('map-kantor');
+        if (!container || typeof L === 'undefined') return;
 
-    let mapLoaded = false;
-    let mapKantor = null;
+        let mapLoaded = false;
+        const loadMap = () => {
+            if (mapLoaded) return;
+            mapLoaded = true;
 
-    const loadMap = () => {
-        if (mapLoaded) return;
-        mapLoaded = true;
+            const latLong = [-10.02238876624313, 123.92368075533834];
+            const mapKantor = L.map('map-kantor', {
+                center: latLong,
+                zoom: 17,
+                maxZoom: 21,
+                scrollWheelZoom: false,
+            });
 
-        const latLong = [-10.02238876624313, 123.92368075533834];
+            L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+                maxZoom: 21,
+                subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+            }).addTo(mapKantor);
 
-        mapKantor = L.map('map-kantor', {
-            center: latLong,
-            zoom: 18,
-            maxZoom: 21,
-            scrollWheelZoom: false,
-            tap: false,
-        });
+            L.marker(latLong).addTo(mapKantor).bindPopup('Kantor Desa Camplong II');
+            setTimeout(() => mapKantor.invalidateSize(), 300);
+        };
 
-        L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-            maxZoom: 21,
-            subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-        }).addTo(mapKantor);
-
-        L.marker(latLong).addTo(mapKantor)
-            .bindPopup('Kantor Desa Camplong 2');
-
-        setTimeout(() => {
-            mapKantor.invalidateSize();
-        }, 500);
-
-        const mapContainer = document.getElementById('map-kantor');
-        mapContainer.addEventListener('click', e => e.stopPropagation());
-    };
-
-    // Delay sedikit biar hero benar-benar tampil dulu
-    setTimeout(() => {
         const observer = new IntersectionObserver((entries) => {
             if (entries[0].isIntersecting) {
                 loadMap();
+                observer.disconnect();
             }
         });
-
-        observer.observe(document.getElementById('map-kantor'));
-    }, 1500);
-
-});
+        observer.observe(container);
+    });
 </script>
+@endpush

@@ -1,137 +1,58 @@
-{{-- Pintasan Menu --}}
-<section class="py-10 px-4 md:px-12 ">
-    <div class="container mx-auto ">
-        <div class="relative mb-10">
+<section class="py-10 lg:py-12 bg-white border-y border-slate-200">
+    <div class="civic-container">
+        <x-section-header
+            eyebrow="Akses Cepat"
+            title="Layanan & Direktori Desa"
+            subtitle="Pilih layanan administrasi atau informasi publik yang ingin Anda akses."
+        />
 
-            {{-- TITLE CENTER --}}
-            <div class="text-center">
-                <h2 class="text-3xl font-black text-slate-800 tracking-tight uppercase italic">
-                    Layanan Digital <span class="text-blue-600">Desa</span>
-                </h2>
-                <div class="w-24 h-1 bg-blue-600 mx-auto mt-2 rounded-full"></div>
-
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-
-            <a href="{{ route('statistik.kependudukan') }}"
-                class="group flex items-center bg-white border border-slate-200 p-2 rounded-2xl hover:border-blue-500 hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-300">
-                <div
-                    class="w-16 h-16 flex-shrink-0 flex items-center justify-center bg-blue-50 rounded-xl group-hover:bg-blue-600 transition-colors duration-300">
-                    <i class="fas fa-chart-pie text-2xl text-blue-600 group-hover:text-white"></i>
-                </div>
-                <div class="ml-4 overflow-hidden">
-                    <h4 class="text-sm font-bold text-slate-800 group-hover:text-blue-600 truncate">Data Wilayah</h4>
-                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Populasi & Statistik
-                    </p>
-                </div>
-            </a>
-
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {{-- Highlight Layanan Utama (Asimetri untuk hierarki visual R-14) --}}
             <a href="{{ route('pengajuan.index') }}"
-                class="group flex items-center bg-white border border-slate-200 p-2 rounded-2xl hover:border-orange-500 hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-300">
-                <div
-                    class="w-16 h-16 flex-shrink-0 flex items-center justify-center bg-orange-50 rounded-xl group-hover:bg-orange-500 transition-colors duration-300">
-                    <i class="fas fa-laptop-code text-2xl text-orange-600 group-hover:text-white"></i>
-                </div>
-                <div class="ml-4">
-                    <h4 class="text-sm font-bold text-slate-800 group-hover:text-orange-600">Layanan Kependudukan</h4>
-                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Pengajuan Online</p>
-                </div>
-            </a>
-
-            <a href="{{ route('pemdes') }}"
-                class="group flex items-center bg-white border border-slate-200 p-2 rounded-2xl hover:border-blue-600 hover:shadow-2xl hover:shadow-blue-600/10 transition-all duration-300">
-                {{-- Ikon diganti ke Icon Orang-orang --}}
-                <div
-                    class="w-16 h-16 flex-shrink-0 flex items-center justify-center bg-blue-50 rounded-xl group-hover:bg-blue-600 transition-colors duration-300">
-                    <i class="fas fa-users-cog text-2xl text-blue-600 group-hover:text-white"></i>
-                </div>
-
-                <div class="ml-4">
-                    {{-- Judul dan Sub-teks yang relevan dengan Persons --}}
-                    <h4 class="text-sm font-bold text-slate-800 group-hover:text-blue-600 transition-colors">Perangkat
-                        Desa</h4>
-                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Profil & Jabatan</p>
-                </div>
-            </a>
-
-            <a href="{{ route('profil.sejarah') }}"
-                class="group flex items-center bg-white border border-slate-200 p-2 rounded-2xl hover:border-amber-500 hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-300">
-                {{-- Ikon diganti ke History/Hourglass dengan nuansa Amber/Cokelat Klasik --}}
-                <div
-                    class="w-16 h-16 flex-shrink-0 flex items-center justify-center bg-amber-50 rounded-xl group-hover:bg-amber-500 transition-colors duration-300">
-                    <i class="fas fa-history text-2xl text-amber-600 group-hover:text-white"></i>
-                </div>
-                <div class="ml-4">
-                    <h4 class="text-sm font-bold text-slate-800 group-hover:text-amber-600">Sejarah Desa</h4>
-                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Asul-usul Camplong II
+                class="lg:col-span-4 rounded-2xl bg-civic-navy text-white p-6 sm:p-7 flex flex-col justify-between border border-slate-800 hover:bg-civic-navy-soft transition-colors group">
+                <div>
+                    <span class="inline-flex items-center gap-2 rounded-lg bg-amber-500/15 border border-amber-400/30 px-2.5 py-1 text-xs font-semibold text-amber-300">
+                        Layanan Utama
+                    </span>
+                    <h3 class="mt-4 text-xl font-bold text-white">Layanan Surat Online</h3>
+                    <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+                        Ajukan SKCK, SKTM, SKU, KTP/KK, dan Akta secara daring tanpa harus mengantre lama di kantor desa.
                     </p>
                 </div>
-            </a>
-
-            <a href="{{ route('peraturan.index') }}"
-                class="group flex items-center bg-white border border-slate-200 p-2 rounded-2xl hover:border-indigo-500 hover:shadow-2xl hover:shadow-indigo-500/10 transition-all duration-300">
-                <div
-                    class="w-16 h-16 flex-shrink-0 flex items-center justify-center bg-indigo-50 rounded-xl group-hover:bg-indigo-600 transition-colors duration-300">
-                    <i class="fas fa-gavel text-2xl text-indigo-600 group-hover:text-white"></i>
-                </div>
-                <div class="ml-4">
-                    <h4 class="text-sm font-bold text-slate-800 group-hover:text-indigo-600">Produk Hukum</h4>
-                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Peraturan Desa</p>
+                <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-sm font-semibold text-amber-400">
+                    <span>Buka Layanan Mandiri</span>
+                    <i class="fas fa-arrow-right text-xs transition-transform group-hover:translate-x-1" aria-hidden="true"></i>
                 </div>
             </a>
 
+            {{-- Grid Direktori Pendukung --}}
+            @php
+                $shortcuts = [
+                    ['route' => 'statistik.kependudukan', 'icon' => 'fa-chart-pie', 'title' => 'Data Kependudukan', 'desc' => 'Populasi, pendidikan & profesi'],
+                    ['route' => 'pemdes', 'icon' => 'fa-users-cog', 'title' => 'Perangkat Desa', 'desc' => 'Profil & struktur jabatan'],
+                    ['route' => 'profil.sejarah', 'icon' => 'fa-landmark', 'title' => 'Sejarah Desa', 'desc' => 'Asal-usul Camplong II'],
+                    ['route' => 'peraturan.index', 'icon' => 'fa-gavel', 'title' => 'Produk Hukum', 'desc' => 'Peraturan & keputusan desa'],
+                    ['route' => 'layanan.lapor', 'icon' => 'fa-bullhorn', 'title' => 'Aduan Warga', 'desc' => 'Sampaikan aspirasi & laporan'],
+                    ['route' => 'galeri.index', 'icon' => 'fa-images', 'title' => 'Galeri Kegiatan', 'desc' => 'Dokumentasi desa'],
+                    ['route' => 'profil.geografis', 'icon' => 'fa-map-marked-alt', 'title' => 'Peta & Wilayah', 'desc' => 'Batas & kondisi geografis'],
+                    ['route' => 'statistik.bansos', 'icon' => 'fa-hand-holding-heart', 'title' => 'Data Bantuan', 'desc' => 'Informasi penerima manfaat'],
+                ];
+            @endphp
 
-            <a href="{{ route('layanan.lapor') }}"
-                class="group flex items-center bg-white border border-slate-200 p-2 rounded-2xl hover:border-pink-500 hover:shadow-2xl hover:shadow-pink-500/10 transition-all duration-300">
-                <div
-                    class="w-16 h-16 flex-shrink-0 flex items-center justify-center bg-pink-50 rounded-xl group-hover:bg-pink-500 transition-colors duration-300">
-                    <i class="fas fa-bullhorn text-2xl text-pink-600 group-hover:text-white"></i>
-                </div>
-                <div class="ml-4">
-                    <h4 class="text-sm font-bold text-slate-800 group-hover:text-pink-600">Saran</h4>
-                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Aduan Masyarakat</p>
-                </div>
-            </a>
-
-            <a href="{{ route('galeri.index') }}"
-                class="group flex items-center bg-white border border-slate-200 p-2 rounded-2xl hover:border-purple-500 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
-                <div
-                    class="w-16 h-16 flex-shrink-0 flex items-center justify-center bg-purple-50 rounded-xl group-hover:bg-purple-600 transition-colors duration-300">
-                    <i class="fas fa-images text-2xl text-purple-600 group-hover:text-white"></i>
-                </div>
-                <div class="ml-4">
-                    <h4 class="text-sm font-bold text-slate-800 group-hover:text-purple-600">Galeri</h4>
-                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Dokumentasi Desa</p>
-                </div>
-            </a>
-
-
-            <a href="{{ route('profil.geografis') }}"
-                class="group flex items-center bg-white border border-slate-200 p-2 rounded-2xl hover:border-sky-500 hover:shadow-2xl hover:shadow-sky-500/10 transition-all duration-300">
-                <div
-                    class="w-16 h-16 flex-shrink-0 flex items-center justify-center bg-sky-50 rounded-xl group-hover:bg-sky-600 transition-colors duration-300">
-                    <i class="fas fa-map-marked-alt text-2xl text-sky-600 group-hover:text-white"></i>
-                </div>
-                <div class="ml-4">
-                    <h4 class="text-sm font-bold text-slate-800 group-hover:text-sky-600">Peta Desa</h4>
-                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Wilayah Geografis</p>
-                </div>
-            </a>
-
-            <a href="{{ route('statistik.bansos') }}"
-                class="group flex items-center bg-white border border-slate-200 p-2 rounded-2xl hover:border-rose-500 hover:shadow-2xl hover:shadow-rose-500/10 transition-all duration-300">
-                <div
-                    class="w-16 h-16 flex-shrink-0 flex items-center justify-center bg-rose-50 rounded-xl group-hover:bg-rose-500 transition-colors duration-300">
-                    <i class="fas fa-hand-holding-heart text-2xl text-rose-600 group-hover:text-white"></i>
-                </div>
-                <div class="ml-4">
-                    <h4 class="text-sm font-bold text-slate-800 group-hover:text-rose-600">Bantuan</h4>
-                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Penerima Manfaat</p>
-                </div>
-            </a>
-
+            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+                @foreach($shortcuts as $item)
+                    <a href="{{ route($item['route']) }}"
+                        class="civic-card-interactive p-4 flex flex-col justify-between gap-3 group">
+                        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 group-hover:bg-blue-700 group-hover:text-white flex items-center justify-center transition-colors">
+                            <i class="fas {{ $item['icon'] }} text-base" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors">{{ $item['title'] }}</h3>
+                            <p class="mt-0.5 text-xs text-slate-500 leading-snug">{{ $item['desc'] }}</p>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
         </div>
     </div>
 </section>

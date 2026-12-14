@@ -4,42 +4,39 @@
 @endsection
 
 @section('content')
-<div class="bg-white min-h-screen py-12">
-    <div class="container mx-auto px-4 md:px-32">
-        
-        <div class="mb-6">
-            {{-- PERUBAHAN: Menggunakan $item->judul --}}
-            <h1 class="text-2xl font-bold text-blue-900 uppercase">{{ $item->judul }}</h1>
-            {{-- PERUBAHAN: Format tanggal otomatis dari database --}}
-            <p class="text-gray-500 text-sm">Dipublikasikan pada: {{ $item->created_at->format('d M Y') }}</p>
-        </div>
+@php
+    $fotoPath = str_starts_with($item->foto, 'galeri/') ? asset('storage/' . $item->foto) : asset('storage/galeri/' . $item->foto);
+@endphp
 
-        <div class="relative group rounded-xl overflow-hidden shadow-2xl bg-black flex items-center justify-center" style="min-height: 500px;">
-            {{-- PERUBAHAN: Jalur gambar mengarah ke storage --}}
-            <img src="{{ asset('storage/galeri/'.$item->foto) }}" class="max-w-full max-h-[80vh] object-contain" alt="{{ $item->judul }}">
-
-            {{-- Fitur Back (Opsional: bisa diarahkan ke index atau ID sebelumnya) --}}
-            <a href="{{ route('galeri.index') }}" class="absolute left-4 w-12 h-12 bg-black/20 hover:bg-black/50 text-white rounded-full flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
-                <i class="fas fa-chevron-left"></i>
-            </a>
-
-            {{-- Link Next sudah otomatis menggunakan $next_id dari Controller --}}
-            <a href="{{ route('galeri.show', $next_id) }}" class="absolute right-4 w-12 h-12 bg-black/20 hover:bg-black/50 text-white rounded-full flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
-                <i class="fas fa-chevron-right"></i>
+<div class="bg-slate-50 min-h-screen py-10 sm:py-14">
+    <div class="civic-container max-w-4xl space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <p class="text-xs font-semibold text-blue-700 mb-1">Dokumentasi Desa</p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">{{ $item->judul }}</h1>
+                <p class="text-xs text-slate-500 mt-1 tabular-nums">
+                    Dipublikasikan pada {{ $item->created_at->translatedFormat('d F Y') }}
+                </p>
+            </div>
+            <a href="{{ route('galeri.index') }}" class="civic-btn-secondary shrink-0 self-start sm:self-auto">
+                <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
+                <span>Kembali ke Galeri</span>
             </a>
         </div>
 
-        <div class="mt-6 bg-blue-100/50 border-b-4 border-blue-400 p-4 rounded-lg">
-            <p class="text-center text-gray-800 font-bold text-sm">
-                {{-- PERUBAHAN: Karena di database biasanya kolomnya 'judul', kita gunakan judul sebagai caption --}}
-                {{ $item->judul }}
-            </p>
-        </div>
+        <div class="civic-card overflow-hidden bg-slate-950 relative">
+            <div class="flex items-center justify-center min-h-[360px] sm:min-h-[480px]">
+                <img src="{{ $fotoPath }}" width="1280" height="720"
+                    class="max-w-full max-h-[75vh] object-contain" alt="{{ $item->judul }}">
+            </div>
 
-        <div class="mt-10 text-center">
-            <a href="{{ route('galeri.index') }}" class="text-blue-900 font-bold hover:underline">
-                <i class="fas fa-th mr-2"></i> Kembali ke Galeri
-            </a>
+            <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-4">
+                <p class="text-sm font-medium text-slate-800">{{ $item->judul }}</p>
+                <a href="{{ route('galeri.show', $next_id) }}" class="civic-btn-primary text-xs py-2 px-3.5 shrink-0">
+                    <span>Berikutnya</span>
+                    <i class="fas fa-chevron-right text-[10px]" aria-hidden="true"></i>
+                </a>
+            </div>
         </div>
     </div>
 </div>
