@@ -11,6 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\NewPengajuanNotification;
+use App\Http\Requests\StorePengajuanRequest;
+use App\Services\PengajuanService;
 
 class PengajuanController extends Controller
 {
@@ -47,67 +51,25 @@ public function pilihLayanan()
 
     // Menyimpan pengajuan warga (Logic 3 Tabel)
     // Menyimpan pengajuan warga
-public function store(Request $request)
+public function store(StorePengajuanRequest $request, PengajuanService $service)
 {
-    // 1. Validasi Dinamis (Tambahkan tanda_tangan)
-    $request->validate([
-        'layanan_id' => 'required|exists:layanan,id',
-        'tanda_tangan' => 'required', // Tambahkan validasi ini
-        'lampiran_file' => 'required|array', 
-        'lampiran_file.*' => 'file|mimes:jpeg,png,jpg,pdf|max:5120',
-    ]);
-
-    // 2. Simpan ke tabel 'pengajuan'
-    $pengajuan = Pengajuan::create([
-        'user_id'       => Auth::id(),
-        'layanan_id'    => $request->layanan_id,
-        'status'        => 'pending',
-        'kode_tracking' => 'REG-' . date('Ymd') . strtoupper(Str::random(5)),
-    ]);
-
-    // --- LOGIC TANDA TANGAN START ---
-    if ($request->tanda_tangan) {
-        $image_64 = $request->tanda_tangan; 
-        
-        // Mengambil format (png/jpg) dan data gambarnya
-        $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   
-        $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
-        $image = str_replace($replace, '', $image_64); 
-        $image = str_replace(' ', '+', $image); 
-        
-        // Nama file unik: ttd_tracking_random.png
-        $ttdName = 'ttd_' . $pengajuan->kode_tracking . '_' . Str::random(5) . '.' . $extension;
-        
-        // Simpan fisik file ke storage/app/public/ttd
-        Storage::disk('public')->put('ttd/' . $ttdName, base64_decode($image));
-        
-        // Simpan path ke kolom ttd_path di tabel pengajuan
-        $pengajuan->update(['ttd_path' => 'ttd/' . $ttdName]);
-    }
-    // --- LOGIC TANDA TANGAN END ---
-
-    // 3. Simpan Data Form (Kecuali token, file, dan tanda_tangan)
-    // Penting: Hapus 'tanda_tangan' agar JSON tidak berukuran MB-an
-    $isiForm = $request->except(['_token', 'layanan_id', 'lampiran_file', 'tanda_tangan']);
+    // Validasi sudah ditangani oleh StorePengajuanRequest
+    // Data utama pengajuan
+    $pengajuanData = $request->only(['layanan_id', 'no_hp']);
     
-    $pengajuan->detail()->create([
-        'data_form' => json_encode($isiForm) 
-    ]);
+    // Data isi form (tanpa token, tanda_tangan, dll)
+    $isiForm = $request->except(['_token', 'layanan_id', 'lampiran_file', 'tanda_tangan', 'no_hp']);
+    
+    // File
+    $tandaTangan = $request->tanda_tangan;
+    $lampiranFiles = $request->file('lampiran_file');
 
-    // 4. Simpan File secara Dinamis
-    if ($request->hasFile('lampiran_file')) {
-        foreach ($request->file('lampiran_file') as $key => $file) {
-            $folderName = $pengajuan->kode_tracking;
-            $path = $file->store('pengajuan/' . $folderName, 'public');
-            
-            $pengajuan->lampiran()->create([
-                'judul_file' => strtoupper($key),
-                'path_file' => $path
-            ]);
-        }
+    try {
+        $service->submitPengajuan($pengajuanData, $isiForm, $tandaTangan, $lampiranFiles);
+        return redirect()->route('pengajuan.index')->with('success', 'Permohonan berhasil dikirim!');
+    } catch (\Exception $e) {
+        return redirect()->back()->withInput()->with('error', $e->getMessage());
     }
-
-    return redirect()->route('pengajuan.index')->with('success', 'Permohonan berhasil dikirim!');
 }
 
 public function show($id)

@@ -6,10 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Galeri;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Gd\Driver;
-
-use Illuminate\Support\Facades\File;
+use App\Services\ImageService;
 
 class GaleriController extends Controller
 {
@@ -35,18 +32,9 @@ class GaleriController extends Controller
     ]);
 
     if ($request->hasFile('foto')) {
-        $file = $request->file('foto');
-        
-        // Simpan file asli ke folder storage/app/public/galeri
-        // Nama file akan otomatis di-generate secara unik oleh Laravel
-        $path = $file->store('galeri', 'public'); 
-        
-        // Ambil nama filenya saja untuk simpan ke DB
-        $namaFoto = basename($path);
-
         Galeri::create([
             'judul' => $request->judul,
-            'foto'  => $namaFoto
+            'foto'  => ImageService::uploadAndOptimize($request->file('foto'), 'galeri')
         ]);
     }
 
@@ -71,26 +59,9 @@ class GaleriController extends Controller
         $namaFoto = $galeri->foto; // Ambil nama lama jika tidak ganti foto
 
         if ($request->hasFile('foto')) {
-    // Hapus foto lama
-    if ($galeri->foto) {
-        Storage::disk('public')->delete('galeri/' . $galeri->foto);
-    }
-
-    $file = $request->file('foto');
-
-    $namaFoto = uniqid() . '.webp';
-
-    // Pakai ImageManager (v3)
-    $manager = new ImageManager(
-        new Driver()
-    );
-
-    $image = $manager->read($file)
-        ->scale(width: 1200)
-        ->toWebp(75);
-
-    $image->save(storage_path('app/public/galeri/' . $namaFoto));
-}
+            ImageService::delete($galeri->foto);
+            $namaFoto = ImageService::uploadAndOptimize($request->file('foto'), 'galeri');
+        }
 
         $galeri->update([
             'judul' => $request->judul,
@@ -104,10 +75,7 @@ class GaleriController extends Controller
     {
         $galeri = Galeri::findOrFail($id);
         
-        // Pastikan file fisik juga dihapus
-        if ($galeri->foto) {
-            Storage::disk('public')->delete('galeri/' . $galeri->foto);
-        }
+        ImageService::delete($galeri->foto);
         
         $galeri->delete();
 

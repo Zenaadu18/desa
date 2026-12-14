@@ -105,15 +105,10 @@
                         required>
                         <option value="" disabled selected>-- Pilih Unit Pengelola --</option>
 
-                        @foreach(\App\Models\Berita::getEnumKategori() as $group => $items)
-                        <optgroup label="{{ $group }}" class="font-bold text-blue-900 bg-slate-100">
-                            @foreach($items as $kat)
-                            <option value="{{ $kat }}" {{ old('kategori', $berita->kategori ?? '') == $kat ? 'selected'
-                                : '' }}>
-                                {{ $kat }}
-                            </option>
-                            @endforeach
-                        </optgroup>
+                        @foreach(\App\Models\Berita::getEnumValues('kategori') as $kat)
+                        <option value="{{ $kat }}" {{ old('kategori', $berita->kategori ?? '') == $kat ? 'selected' : '' }}>
+                            {{ $kat }}
+                        </option>
                         @endforeach
                     </select>
 
@@ -186,7 +181,7 @@
                             Foto</label>
                         <input type="text" name="keterangan_gambar"
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm"
-                            placeholder="Contoh: Bapak Gubernur bersama Kepala BPAD NTT saat meninjau aset..." required>
+                            placeholder="Contoh: Bapak Kepala Desa Camplong II saat meninjau aset..." required>
                     </div>
                 </div>
             </div>

@@ -40,11 +40,18 @@
                         <h2 class="text-xl font-black text-slate-800 uppercase">{{ $pengajuan->user->name }}</h2>
                         <p class="text-sm text-blue-600 font-bold tracking-widest uppercase">NIK: {{
                             $pengajuan->user->nik }}</p>
-                        <span
-                            class="inline-block mt-2 px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-black uppercase tracking-tighter">
-                            <i class="fas fa-calendar-alt mr-1"></i> Diajukan: {{
-                            $pengajuan->created_at->translatedFormat('d F Y H:i') }}
-                        </span>
+                        <p class="text-sm text-emerald-600 font-bold tracking-widest uppercase mt-1">No HP: {{
+                            $pengajuan->no_hp ?? '-' }}</p>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-black uppercase tracking-tighter flex items-center">
+                                <i class="fas fa-calendar-alt mr-1"></i> Diajukan: {{ $pengajuan->created_at->translatedFormat('d F Y H:i') }}
+                            </span>
+                            @if($pengajuan->no_hp)
+                            <a href="https://wa.me/{{ preg_replace('/^0/', '62', $pengajuan->no_hp) }}" target="_blank" class="px-3 py-1 bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-colors rounded-lg text-[10px] font-black uppercase tracking-tighter flex items-center">
+                                <i class="fab fa-whatsapp mr-1 text-base"></i> Hubungi via WA
+                            </a>
+                            @endif
+                        </div>
                     </div>
                 </div>
 
@@ -105,20 +112,18 @@
                                 <i class="fas fa-file-alt text-lg"></i>
                             </div>
                             <div>
-                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-tighter">{{
-                                    $file->nama_persyaratan }}</p>
-                                <p class="text-xs font-bold text-slate-700 truncate w-32">{{ basename($file->path) }}
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-tighter">{{ $file->judul_file }}</p>
+                                <p class="text-xs font-bold text-slate-700 truncate w-32">{{ basename($file->path_file) }}
                                 </p>
                             </div>
                         </div>
                         <div class="flex gap-2">
-                            {{-- Preview Link (Jika Image) --}}
-                            {{-- Gunakan $file->file_url agar otomatis memanggil logic dari Model --}}
-                            <a href="{{ $file->file_url }}" target="_blank"
+                            {{-- Preview Button via Modal --}}
+                            <button type="button" x-data @click="$dispatch('open-preview-modal', { title: '{{ addslashes($file->judul_file) }}', url: '{{ $file->file_url }}' })"
                                 class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-500 hover:bg-blue-600 hover:text-white transition-all"
                                 title="Lihat">
                                 <i class="fas fa-eye text-xs"></i>
-                            </a>
+                            </button>
                             {{-- Download Button --}}
                             <a href="{{ route('admin.pengajuan.downloadLampiran', $file->id) }}"
                                 class="w-8 h-8 flex items-center justify-center rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all"

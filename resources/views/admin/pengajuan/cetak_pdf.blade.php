@@ -166,7 +166,7 @@
         
         <div class="space" style="height: 100px; text-align: center;">
             @if($pengajuan->ttd_path && file_exists(public_path('storage/' . $pengajuan->ttd_path)))
-                <img src="{{ public_path('storage/' . $pengajuan->ttd_path) }}" style="width: 120px; height: auto;">
+                <img src="{{ public_path('storage/' . $pengajuan->ttd_path) }}" style="width: 250px; height: auto;">
             @else
                 {{-- Jika tidak ada TTD, beri ruang kosong yang cukup --}}
                 <div style="height: 80px;"></div>

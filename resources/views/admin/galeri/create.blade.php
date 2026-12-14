@@ -7,7 +7,7 @@
     <div class="flex items-center justify-between mb-6">
         <div>
             <h2 class="text-2xl font-bold text-gray-800">Upload Foto Baru</h2>
-            <p class="text-sm text-gray-500">Tambahkan konten visual baru ke dalam galeri BPAD NTT</p>
+            <p class="text-sm text-gray-500">Tambahkan konten visual baru ke dalam galeri Desa Camplong II</p>
         </div>
         <a href="{{ route('admin.galeri.index') }}" class="flex items-center text-sm font-medium text-gray-600 hover:text-blue-900 transition-colors">
             <i class="fas fa-arrow-left mr-2"></i> Kembali ke Daftar

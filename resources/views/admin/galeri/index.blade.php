@@ -6,7 +6,7 @@
     <div class="px-6 py-5 bg-white border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <h2 class="text-xl font-bold text-gray-800">Daftar Galeri</h2>
-            <p class="text-sm text-gray-500">Kelola foto kegiatan dan konten visual BPAD NTT</p>
+            <p class="text-sm text-gray-500">Kelola foto kegiatan dan konten visual Desa Camplong II</p>
         </div>
         <a href="{{ route('admin.galeri.create') }}" 
            class="inline-flex items-center justify-center px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-xl transition-all shadow-sm shadow-green-200 gap-2">

@@ -43,8 +43,10 @@ class UserController extends Controller
             'name'     => $request->name,
             'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => $request->role,
         ]);
+        
+        $user->role = $request->role;
+        $user->save();
 
         // Catat Log Aktivitas
         ActivityLog::create([
@@ -72,7 +74,6 @@ class UserController extends Controller
         $data = [
             'name'  => $request->name,
             'email' => $request->email,
-            'role'  => $request->role,
         ];
 
         if ($request->filled('password')) {
@@ -80,6 +81,8 @@ class UserController extends Controller
         }
 
         $user->update($data);
+        $user->role = $request->role;
+        $user->save();
 
         // Catat Log Aktivitas
         ActivityLog::create([

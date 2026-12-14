@@ -12,8 +12,11 @@ class MenuController extends Controller
 {
     public function index()
     {
-        // Mengambil semua menu root beserta seluruh anak-anaknya secara rekursif
-        $menus = Menu::whereNull('parent_id')->with('allChildren')->orderBy('order')->get();
+        // Mengambil semua menu root beserta seluruh anak-anaknya secara eksplisit menghindari lazy loading
+        $menus = Menu::whereNull('parent_id')
+            ->with(['children.children.children'])
+            ->orderBy('order')
+            ->get();
         return view('admin.menu.index', compact('menus'));
     }
 
@@ -34,7 +37,13 @@ class MenuController extends Controller
             'order' => 'required|integer', // Pastikan order divalidasi
         ]);
 
-        Menu::create($request->all());
+        $data = $request->only(['name', 'url', 'icon', 'parent_id', 'order', 'target']);
+        $data['is_active'] = $request->has('is_active');
+        if (empty($data['parent_id'])) {
+            $data['parent_id'] = null;
+        }
+
+        Menu::create($data);
 
         // Opsional: Langsung hapus cache atau tunggu tombol Deploy
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil ditambahkan ke Draft!');
@@ -53,16 +62,18 @@ class MenuController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'name' => 'required|string|max-255',
+            'name' => 'required|string|max:255',
             'url' => 'required',
             'order' => 'required|integer',
         ]);
 
         $menu = Menu::findOrFail($id);
         
+        $data = $request->only(['name', 'url', 'icon', 'parent_id', 'order', 'target']);
+        $data['is_active'] = $request->has('is_active');
+        
         // Menangani jika parent_id kosong (diubah jadi Root)
-        $data = $request->all();
-        if ($request->parent_id == "") {
+        if (empty($data['parent_id'])) {
             $data['parent_id'] = null;
         }
 

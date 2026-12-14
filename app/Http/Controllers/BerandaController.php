@@ -9,60 +9,38 @@ use Illuminate\Contracts\View\View;
 use App\Models\Announcement;
 use App\Models\Apbdesa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class BerandaController extends Controller
 {
     public function index(Request $request): View
 {
-    // 1. Ambil data Info/Announcement untuk Marquee (Data Baru)
-    $infos = Announcement::where('is_active', true)
-                        ->orderBy('order', 'asc')
-                        ->get();
+    // Bungkus semua query di dalam Cache::remember (1800 detik = 30 menit)
+    $data = Cache::remember('beranda_data', 1800, function () {
+        $tahun = date('Y');
+        $apbData = \App\Models\Apbdesa::where('tahun', $tahun)->get();
+        $statistikCtrl = new StatistikController();
 
-    // 2. Ambil 6 foto terbaru dari Galeri untuk Hero Slider
-    $galeris = Galeri::latest()->take(6)->get();
-
-    // 3. Ambil 6 berita terbaru untuk Slider Berita
-    $beritas = Berita::latest()->take(6)->get();
-
-    // 4. Ambil data total penduduk
-    $res = $this->TotalPenduduk();
-    $totalPenduduk = $res['total_jiwa'];
-
-    $statistikCtrl = new StatistikController();
-    $statsData = $statistikCtrl->getSummaryBeranda();
-
-    // --- TAMBAHAN LOGIKA APBDESA ---
-    $tahun = 2026;
-    $apbData = \App\Models\Apbdesa::where('tahun', $tahun)->get();
-
-    // Data untuk Card 1 (Ringkasan Global)
-    $total_pendapatan = $apbData->where('jenis', 'pendapatan')->sum('anggaran');
-    $realisasi_pendapatan = $apbData->where('jenis', 'pendapatan')->sum('realisasi');
-    
-    $total_belanja = $apbData->where('jenis', 'belanja')->sum('anggaran');
-    $realisasi_belanja = $apbData->where('jenis', 'belanja')->sum('realisasi');
-
-    // Data untuk Card 2 & 3 (List Detail)
-    $list_pendapatan = $apbData->where('jenis', 'pendapatan');
-    $list_belanja = $apbData->where('jenis', 'belanja');
-    // -------------------------------
+        return [
+            'infos' => Announcement::where('is_active', true)->orderBy('order', 'asc')->get(),
+            'galeris' => Galeri::latest()->take(6)->get(),
+            'beritas' => Berita::latest()->take(6)->get(),
+            'totalPenduduk' => $this->TotalPenduduk()['total_jiwa'],
+            'statsData' => $statistikCtrl->getSummaryBeranda(),
+            
+            // APBDesa Data
+            'tahun' => $tahun,
+            'total_pendapatan' => $apbData->where('jenis', 'pendapatan')->sum('anggaran'),
+            'realisasi_pendapatan' => $apbData->where('jenis', 'pendapatan')->sum('realisasi'),
+            'total_belanja' => $apbData->where('jenis', 'belanja')->sum('anggaran'),
+            'realisasi_belanja' => $apbData->where('jenis', 'belanja')->sum('realisasi'),
+            'list_pendapatan' => $apbData->where('jenis', 'pendapatan'),
+            'list_belanja' => $apbData->where('jenis', 'belanja'),
+        ];
+    });
 
     // 5. Kirim data ke view 'beranda'
-    return view('beranda', compact(
-        'infos', // Pastikan infos dikirim ke view
-        'galeris', 
-        'beritas', 
-        'totalPenduduk', 
-        'statsData',
-        'total_pendapatan', 
-        'realisasi_pendapatan',
-        'total_belanja', 
-        'realisasi_belanja',
-        'list_pendapatan', 
-        'list_belanja', 
-        'tahun'
-    ));
+    return view('beranda', $data);
 }
 
     public function TotalPenduduk()

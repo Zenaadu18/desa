@@ -92,7 +92,7 @@
                 <div class="max-w-xl text-center md:text-left">
                     <h3 class="text-3xl font-black text-white mb-4 uppercase tracking-tighter italic">Butuh Data Lebih Spesifik?</h3>
                     <p class="text-slate-400 font-bold text-lg leading-relaxed uppercase text-xs tracking-widest">
-                        Ajukan permintaan data aset daerah untuk keperluan penelitian atau informasi publik melalui Portal <span class="text-blue-400">PPID BPAD NTT</span>.
+                        Ajukan permintaan data aset daerah untuk keperluan penelitian atau informasi publik melalui Portal <span class="text-blue-400">PPID Desa Camplong II</span>.
                     </p>
                 </div>
                 <a href="#" class="group bg-blue-600 hover:bg-orange-500 text-white px-12 py-5 rounded-[2rem] font-black text-[10px] uppercase tracking-[0.3em] transition-all shadow-xl shadow-blue-600/20 active:scale-95 whitespace-nowrap">

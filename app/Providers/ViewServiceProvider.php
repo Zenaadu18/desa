@@ -14,7 +14,17 @@ class ViewServiceProvider extends ServiceProvider
         // Pastikan path 'layouts.navbar' sesuai dengan lokasi file navbar Anda
         View::composer('layouts.navbar', function ($view) {
             $menus = Menu::whereNull('parent_id')
-                ->with(['children.children.children']) // Load hingga L4
+                ->with([
+                    'children' => function($query) {
+                        $query->where('is_active', true)->orderBy('order');
+                    },
+                    'children.children' => function($query) {
+                        $query->where('is_active', true)->orderBy('order');
+                    },
+                    'children.children.children' => function($query) {
+                        $query->where('is_active', true)->orderBy('order');
+                    }
+                ]) // Load hingga L4 dengan constraint is_active
                 ->orderBy('order')
                 ->where('is_active', true)
                 ->get();

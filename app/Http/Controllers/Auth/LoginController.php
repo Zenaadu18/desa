@@ -32,54 +32,53 @@ class LoginController extends Controller
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        // 1. Tentukan Login Type secara dinamis (Email, NIK, atau Username)
         $loginValue = $request->login;
-        $loginType = 'name'; // Default adalah Username
+        $loginType = $this->getLoginType($loginValue);
 
-        if (filter_var($loginValue, FILTER_VALIDATE_EMAIL)) {
-            $loginType = 'email';
-        } elseif (is_numeric($loginValue) && strlen($loginValue) == 16) {
-            $loginType = 'nik'; // Jika input angka 16 digit, anggap NIK
-        }
-
-        $credentials = [
-            $loginType => $loginValue,
-            'password' => $request->password,
-        ];
-
-        // 2. Proses Attempt Login
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt([$loginType => $loginValue, 'password' => $request->password])) {
             $request->session()->regenerate();
-            $user = Auth::user();
-
-            // 3. Catat Log Aktivitas ke Database
-            ActivityLog::create([
-                'user_id'     => $user->id,
-                'activity'    => 'LOGIN',
-                'description' => 'User masuk via ' . $loginType . ': ' . $loginValue,
-                'ip_address'  => $request->ip(),
-            ]);
-
-            // 4. REDIRECT BERDASARKAN ROLE (Solusi Masalah Anda)
             
-            // Jika role adalah warga
-            if ($user->role === 'warga') {
-                return redirect()->route('pengajuan.index');
-            }
-
-            // Jika role adalah admin atau super_admin
-            if ($user->role === 'admin' || $user->role === 'super_admin') {
-                return redirect()->route('admin.dashboard');
-            }
-
-            // Default redirect jika role tidak spesifik
-            return redirect('/');
+            $this->logActivity(Auth::user(), $loginType, $loginValue, $request->ip());
+            
+            return $this->authenticatedRedirect(Auth::user());
         }
 
-        // Jika Login Gagal
         return redirect()->back()
             ->withInput($request->only('login'))
             ->withErrors(['login' => 'Kredensial tidak valid (NIK/Email/Username atau Password salah).']);
+    }
+
+    protected function getLoginType($loginValue)
+    {
+        if (filter_var($loginValue, FILTER_VALIDATE_EMAIL)) {
+            return 'email';
+        } elseif (is_numeric($loginValue) && strlen($loginValue) == 16) {
+            return 'nik';
+        }
+        return 'name';
+    }
+
+    protected function logActivity($user, $loginType, $loginValue, $ip)
+    {
+        ActivityLog::create([
+            'user_id'     => $user->id,
+            'activity'    => 'LOGIN',
+            'description' => 'User masuk via ' . $loginType . ': ' . $loginValue,
+            'ip_address'  => $ip,
+        ]);
+    }
+
+    protected function authenticatedRedirect($user)
+    {
+        if ($user->role === 'warga') {
+            return redirect()->route('pengajuan.index');
+        }
+
+        if (in_array($user->role, ['admin', 'super_admin'])) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect('/');
     }
 
     /**

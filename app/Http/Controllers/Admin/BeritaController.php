@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str; 
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
+use App\Services\ImageService;
 
 class BeritaController extends Controller
 {
@@ -41,20 +42,13 @@ class BeritaController extends Controller
             'gambar'            => 'required|image|mimes:jpeg,png,jpg|max:2048'
         ]);
 
-        $namaGambar = null;
-        if ($request->hasFile('gambar')) {
-            $file = $request->file('gambar');
-            $namaGambar = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('berita', $namaGambar, 'public');
-        }
-
         Berita::create([
             'judul'             => $request->judul,
             'slug'              => Str::slug($request->judul),
             'konten'            => $request->konten,
             'kategori'          => $request->kategori, 
             'keterangan_gambar' => $request->keterangan_gambar,
-            'gambar'            => $namaGambar,
+            'gambar'            => ImageService::uploadAndOptimize($request->file('gambar'), 'berita'),
         ]);
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil diterbitkan!');
@@ -81,16 +75,10 @@ class BeritaController extends Controller
             'gambar'            => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
         ]);
 
+        $namaGambar = $berita->gambar;
         if ($request->hasFile('gambar')) {
-            // Hapus gambar lama
-            if ($berita->gambar) {
-                Storage::disk('public')->delete('berita/' . $berita->gambar);
-            }
-            
-            $file = $request->file('gambar');
-            $namaGambar = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('berita', $namaGambar, 'public');
-            $berita->gambar = $namaGambar;
+            ImageService::delete($berita->gambar);
+            $namaGambar = ImageService::uploadAndOptimize($request->file('gambar'), 'berita');
         }
 
         $berita->update([
@@ -99,7 +87,7 @@ class BeritaController extends Controller
             'kategori'          => $request->kategori,
             'konten'            => $request->konten,
             'keterangan_gambar' => $request->keterangan_gambar,
-            'gambar'            => $berita->gambar,
+            'gambar'            => $namaGambar,
         ]);
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil diperbarui!');
@@ -108,9 +96,7 @@ class BeritaController extends Controller
     public function destroy($id)
     {
         $berita = Berita::findOrFail($id);
-        if ($berita->gambar) {
-            Storage::disk('public')->delete('berita/' . $berita->gambar);
-        }
+        ImageService::delete($berita->gambar);
         $berita->delete();
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil dihapus!');

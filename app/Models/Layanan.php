@@ -7,7 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 class Layanan extends Model
 {
     protected $table = 'layanan';
-    protected $fillable = ['nama_layanan', 'slug', 'deskripsi', 'persyaratan'];
+    protected $fillable = [
+        'nama_layanan', 
+        'slug', 
+        'deskripsi', 
+        'persyaratan'
+    ];
     protected $casts = ['persyaratan' => 'array'];
 
     public function daftar_pengajuan() {

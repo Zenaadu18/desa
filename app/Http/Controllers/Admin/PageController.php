@@ -12,8 +12,16 @@ class PageController extends Controller
 {
     public function index()
     {
-        // Menampilkan daftar menu yang bisa diisi kontennya
-        $menus = Menu::with('page')->orderBy('name')->get();
+        // Menampilkan daftar menu yang bisa diisi kontennya (Hanya root menu, dan load children + page)
+        $menus = Menu::whereNull('parent_id')
+            ->with([
+                'page',
+                'children.page',
+                'children.children.page',
+                'children.children.children.page'
+            ])
+            ->orderBy('order')
+            ->get();
         return view('admin.pages.index', compact('menus'));
     }
 

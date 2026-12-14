@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Officials; // Pastikan Model Anda bernama Official
+use App\Models\Official; // Pastikan Model Anda bernama Official
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,7 +12,7 @@ class OfficialController extends Controller
     // Tampilkan Daftar Perangkat Desa
     public function index()
     {
-        $officials = Officials::orderBy('order', 'asc')->get();
+        $officials = Official::orderBy('order', 'asc')->get();
         return view('admin.pemerintah.index', compact('officials'));
     }
 
@@ -49,7 +49,7 @@ class OfficialController extends Controller
         $data['photo'] = $request->file('photo')->store('officials', 'public');
     }
 
-    Officials::create($data);
+    Official::create($data);
 
     return redirect()->route('admin.pemerintah.index')->with('success', 'Perangkat desa berhasil ditambahkan.');
 }
@@ -57,14 +57,14 @@ class OfficialController extends Controller
     // Form Edit
     public function edit($id)
     {
-        $official = Officials::findOrFail($id);
+        $official = Official::findOrFail($id);
         return view('admin.pemerintah.edit', compact('official'));
     }
 
     // Update Data
     public function update(Request $request, $id)
     {
-        $official = Officials::findOrFail($id);
+        $official = Official::findOrFail($id);
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -92,7 +92,7 @@ class OfficialController extends Controller
     // Hapus Data
     public function destroy($id)
     {
-        $official = Officials::findOrFail($id);
+        $official = Official::findOrFail($id);
         
         if ($official->photo) {
             Storage::disk('public')->delete($official->photo);

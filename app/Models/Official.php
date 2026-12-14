@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
-class officials extends Model
+class Official extends Model
 {
     protected $table = 'officials';
     

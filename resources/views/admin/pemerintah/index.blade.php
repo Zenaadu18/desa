@@ -121,7 +121,7 @@
 
         {{-- Footer Info --}}
         <div class="mt-8 text-center">
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.4em]">Sistem Informasi Personel BPAD NTT • 2026</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.4em]">Sistem Informasi Desa Camplong II • 2026</p>
         </div>
     </div>
 </div>

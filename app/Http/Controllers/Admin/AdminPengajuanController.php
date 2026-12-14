@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
-use App\Models\LampiranPengajuan; // Pastikan pakai model ini
+use App\Models\LampiranPengajuan; 
+use App\Http\Requests\UpdateStatusPengajuanRequest;
 use Illuminate\Http\Request;
 
 // Gunakan Namespace yang lengkap dan benar:
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Notifications\PengajuanStatusUpdatedNotification;
 
 
 class AdminPengajuanController extends Controller
@@ -43,19 +45,18 @@ class AdminPengajuanController extends Controller
 }
 
     // Update Status (Terima/Tolak/Selesai)
-    public function updateStatus(Request $request, $id)
+    public function updateStatus(UpdateStatusPengajuanRequest $request, $id)
     {
         $pengajuan = Pengajuan::findOrFail($id);
         
-        $request->validate([
-            'status' => 'required|in:proses,selesai,ditolak',
-            'catatan_admin' => 'nullable|string'
-        ]);
+        $pengajuan->status = $request->status;
+        $pengajuan->catatan_admin = $request->catatan_admin;
+        $pengajuan->save();
 
-        $pengajuan->update([
-            'status' => $request->status,
-            'catatan_admin' => $request->catatan_admin
-        ]);
+        // Kirim Notifikasi ke User
+        if ($pengajuan->user) {
+            $pengajuan->user->notify(new PengajuanStatusUpdatedNotification($pengajuan));
+        }
 
         return back()->with('success', 'Status pengajuan berhasil diperbarui!');
     }

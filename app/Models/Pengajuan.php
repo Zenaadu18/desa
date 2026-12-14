@@ -3,19 +3,25 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Enums\StatusPengajuan;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Pengajuan extends Model
 {
+    use SoftDeletes;
     protected $table = 'pengajuan';
     protected $fillable = [
         'user_id', 
         'layanan_id', 
         'judul_file',
         'kode_tracking', 
-        'status', 
-        'catatan_admin',
-        'ttd_path'
+        'ttd_path',
+        'no_hp'
         ];
+
+    protected $casts = [
+        'status' => StatusPengajuan::class,
+    ];
 
     protected static function booted() {
         static::creating(function ($pengajuan) {

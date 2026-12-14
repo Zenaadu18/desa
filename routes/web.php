@@ -31,13 +31,37 @@ use App\Http\Controllers\Publik\ApbdesaController as PublikApbdesa;
 |--------------------------------------------------------------------------
 */
 // Route untuk menampilkan halaman login
-Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::middleware('guest')->get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 
 // Route untuk memproses form login (POST)
-Route::post('/login', [LoginController::class, 'login']);
+// Menambahkan throttle:6,1 untuk mencegah Brute-Force Attack (maksimal 6 percobaan per menit)
+Route::middleware(['guest', 'throttle:6,1'])->post('/login', [LoginController::class, 'login']);
 
 // Route untuk logout
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::middleware(['auth', 'throttle:6,1'])->post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+// Notification Routes
+Route::middleware('auth')->group(function () {
+    Route::post('/save-token', [\App\Http\Controllers\FcmController::class, 'saveToken'])->name('save-token')->middleware('throttle:10,1');
+    Route::post('/notifications/mark-read/{id}', function($id) {
+        $notification = auth()->user()->notifications()->findOrFail($id);
+        $notification->markAsRead();
+        
+        $url = '#';
+        if ($notification->type === 'App\Notifications\NewPengajuanNotification') {
+            $url = route('admin.pengajuan.show', $notification->data['pengajuan_id'] ?? 0);
+        } elseif ($notification->type === 'App\Notifications\PengajuanStatusUpdatedNotification') {
+            $url = route('pengajuan.show', $notification->data['pengajuan_id'] ?? 0);
+        }
+        
+        return redirect($url);
+    })->name('notifications.markRead');
+
+    Route::post('/notifications/mark-all-read', function() {
+        auth()->user()->unreadNotifications->markAsRead();
+        return back();
+    })->name('notifications.markAllRead');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -120,25 +144,26 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('ad
     Route::resource('pemerintah', OfficialController::class);
     
 
-    // Route Manajemen User & Log
-    Route::resource('users', UserController::class);
+    // Route khusus Super Admin
+    Route::middleware('role:super_admin')->group(function () {
+        // Route Manajemen User & Log
+        Route::resource('users', UserController::class);
 
-    //route untuk menu builder
+        //route untuk menu builder
+        Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
+        Route::get('/menu/create', [MenuController::class, 'create'])->name('menu.create');
+        Route::post('/menu/store', [MenuController::class, 'store'])->name('menu.store');
+        
+        Route::get('/menu/{id}/edit', [MenuController::class, 'edit'])->name('menu.edit');
+        Route::put('/menu/{id}', [MenuController::class, 'update'])->name('menu.update');
+        Route::delete('/menu/{id}', [MenuController::class, 'destroy'])->name('menu.destroy');
 
-    Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
-    Route::get('/menu/create', [MenuController::class, 'create'])->name('menu.create');
-    Route::post('/menu/store', [MenuController::class, 'store'])->name('menu.store');
-    
-    // Tambahkan 3 baris ini:
-    Route::get('/menu/{id}/edit', [MenuController::class, 'edit'])->name('menu.edit');
-    Route::put('/menu/{id}', [MenuController::class, 'update'])->name('menu.update');
-    Route::delete('/menu/{id}', [MenuController::class, 'destroy'])->name('menu.destroy');
+        Route::post('/menu/deploy', [MenuController::class, 'deploy'])->name('menu.deploy'); // Tombol Sakti
 
-    Route::post('/menu/deploy', [MenuController::class, 'deploy'])->name('menu.deploy'); // Tombol Sakti
-
-    Route::get('/pages', [PageController::class, 'index'])->name('pages.index');
-    Route::get('/pages/create', [PageController::class, 'create'])->name('pages.create');
-    Route::post('/pages/store', [PageController::class, 'store'])->name('pages.store');
+        Route::get('/pages', [PageController::class, 'index'])->name('pages.index');
+        Route::get('/pages/create', [PageController::class, 'create'])->name('pages.create');
+        Route::post('/pages/store', [PageController::class, 'store'])->name('pages.store');
+    });
 
     // Halaman Utama Admin (Dashboard) diarahkan ke Daftar Pengajuan
     Route::get('/dashboard', [AdminPengajuanController::class, 'index'])->name('dashboard');
@@ -156,7 +181,9 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('ad
     // Rute Master Layanan
     Route::resource('layanan', \App\Http\Controllers\Admin\LayananController::class);
 
-    
+    // Rute Laporan Pengaduan Warga
+    Route::resource('pengaduan', \App\Http\Controllers\Admin\AdminPengaduanController::class);
+    Route::patch('pengaduan/{id}/status', [\App\Http\Controllers\Admin\AdminPengaduanController::class, 'updateStatus'])->name('pengaduan.updateStatus');
 });
 
 // Semua route di dalam group ini WAJIB login
@@ -175,7 +202,11 @@ Route::middleware(['auth', 'role:warga'])->group(function () {
 Route::prefix('layanan')->name('layanan.')->group(function () {
     Route::get('/alur', [LayananController::class, 'alur'])->name('alur');
     Route::get('/tracking', [LayananController::class, 'tracking'])->name('tracking');
-    Route::get('/lapor', [LayananController::class, 'lapor'])->name('lapor');
+    
+    Route::middleware('auth')->group(function () {
+        Route::get('/lapor', [LayananController::class, 'lapor'])->name('lapor');
+        Route::post('/lapor', [\App\Http\Controllers\PengaduanController::class, 'store'])->name('lapor.store')->middleware('throttle:5,1');
+    });
     
     // Halaman daftar layanan (Warga pilih mau urus apa di sini)
     Route::get('/daftar', [PengajuanController::class, 'pilihLayanan'])->name('daftar');
@@ -198,7 +229,7 @@ Route::middleware(['auth', 'role:warga'])
         Route::get('/buat/{slug}', [PengajuanController::class, 'create'])->name('create');
         
         // Proses Simpan
-        Route::post('/simpan', [PengajuanController::class, 'store'])->name('store');
+        Route::post('/simpan', [PengajuanController::class, 'store'])->name('store')->middleware('throttle:5,1');
 
         // Detail Pengajuan (TAMBAHKAN INI)
         // Nama lengkapnya akan menjadi: pengajuan.show
@@ -211,7 +242,7 @@ Route::middleware(['auth', 'role:warga'])
 | 4. ADMIN ROUTES (Manajemen Desa)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('admin.')->group(function () {
     // Dashboard Admin
     Route::get('/dashboard', [AdminPengajuanController::class, 'index'])->name('dashboard');
     
@@ -220,6 +251,6 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
 });
 
 // Route untuk Admin (Pastikan dalam group auth)
-Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('apbdesa', AdminApbdesa::class);
 });
