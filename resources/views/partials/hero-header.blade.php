@@ -38,17 +38,59 @@
         ['title' => 'Transparansi APBDesa', 'meta' => 'Realisasi pendapatan & belanja desa', 'tag' => 'Anggaran', 'url' => route('apbdesa.infografis')],
         ['title' => 'Statistik Penduduk', 'meta' => number_format($totalPenduduk ?? 0, 0, ',', '.') . ' jiwa terdata', 'tag' => 'Data', 'url' => route('statistik.kependudukan')],
     ])->values();
+
+    $heroSlides = collect($heroBanners ?? [])->map(fn ($banner) => [
+        'src' => asset('storage/' . $banner->image),
+        'alt' => $banner->title ?: 'Lanskap Desa Camplong II, Kabupaten Kupang',
+    ])->values();
+
+    if ($heroSlides->isEmpty()) {
+        $heroSlides = collect([[
+            'src' => asset('img/cover/gunung.webp'),
+            'alt' => 'Lanskap perbukitan wilayah Desa Camplong II, Kabupaten Kupang',
+        ]]);
+    }
 @endphp
 
-<section class="relative bg-desa-900 text-white overflow-hidden min-h-[440px] sm:min-h-[500px] lg:min-h-[540px] flex flex-col justify-center items-center pt-28 pb-24 sm:pt-32 sm:pb-28">
-    {{-- Full-bleed scenic background with parallax --}}
-    <img src="{{ asset('img/cover/gunung.webp') }}"
-        width="1920" height="1080"
-        fetchpriority="high" loading="eager" decoding="async"
-        alt="Lanskap perbukitan wilayah Desa Camplong II, Kabupaten Kupang"
-        class="desa-hero-bg absolute inset-0 w-full h-full object-cover object-center will-change-transform">
+<section
+    class="relative bg-desa-900 text-white overflow-hidden min-h-[440px] sm:min-h-[500px] lg:min-h-[540px] flex flex-col justify-center items-center pt-28 pb-24 sm:pt-32 sm:pb-28"
+    x-data="{
+        active: 0,
+        total: {{ $heroSlides->count() }},
+        init() {
+            if (this.total > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                setInterval(() => {
+                    this.active = (this.active + 1) % this.total;
+                }, 5000);
+            }
+        }
+    }">
+    {{-- Full-bleed scenic background slider with parallax --}}
+    <div class="desa-hero-bg absolute inset-0 w-full h-full will-change-transform" aria-hidden="true">
+        @foreach($heroSlides as $idx => $slide)
+            <img src="{{ $slide['src'] }}"
+                width="1920" height="1080"
+                fetchpriority="{{ $idx === 0 ? 'high' : 'low' }}"
+                loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
+                decoding="async"
+                alt="{{ $slide['alt'] }}"
+                :class="active === {{ $idx }} ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'"
+                class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100' : 'opacity-0' }}">
+        @endforeach
+    </div>
 
     <div class="absolute inset-0 bg-gradient-to-b from-desa-900/75 via-desa-800/45 to-desa-950/65 pointer-events-none" aria-hidden="true"></div>
+
+    @if($heroSlides->count() > 1)
+        <div class="absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5" aria-label="Indikator slide hero">
+            @foreach($heroSlides as $idx => $slide)
+                <button type="button" @click="active = {{ $idx }}"
+                    aria-label="Tampilkan gambar hero {{ $idx + 1 }}"
+                    :class="active === {{ $idx }} ? 'w-6 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'"
+                    class="h-1.5 rounded-full transition-all duration-300"></button>
+            @endforeach
+        </div>
+    @endif
 
     <div class="desa-hero-content relative z-10 w-full max-w-3xl mx-auto px-4 text-center"
         x-data="{

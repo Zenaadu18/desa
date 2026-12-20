@@ -158,6 +158,9 @@ Route::middleware(['auth', 'role:admin,super_admin'])->prefix('admin')->name('ad
         Route::get('/pages', [PageController::class, 'index'])->name('pages.index');
         Route::get('/pages/create', [PageController::class, 'create'])->name('pages.create');
         Route::post('/pages/store', [PageController::class, 'store'])->name('pages.store');
+
+        Route::resource('hero-banners', \App\Http\Controllers\Admin\HeroBannerController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::patch('hero-banners/{heroBanner}/toggle', [\App\Http\Controllers\Admin\HeroBannerController::class, 'toggle'])->name('hero-banners.toggle');
     });
 
     // Halaman Utama Admin (Dashboard) -> arahkan ke route('admin.dashboard')

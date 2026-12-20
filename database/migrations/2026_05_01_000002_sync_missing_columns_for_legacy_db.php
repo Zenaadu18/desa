@@ -86,3 +86,4 @@ return new class extends Migration
         // Sengaja dikosongkan agar tidak menghapus kolom data produksi saat rollback
     }
 };
+

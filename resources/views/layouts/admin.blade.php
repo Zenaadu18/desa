@@ -138,6 +138,12 @@
                         <i class="fas fa-file-lines w-4 text-center" aria-hidden="true"></i>
                         <span>Halaman Statis</span>
                     </a>
+
+                    <a href="{{ route('admin.hero-banners.index') }}"
+                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.hero-banners.*') ? 'bg-blue-700 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                        <i class="fas fa-panorama w-4 text-center" aria-hidden="true"></i>
+                        <span>Hero Beranda</span>
+                    </a>
                 @endif
             </nav>
 
