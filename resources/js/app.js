@@ -2,10 +2,11 @@ import './bootstrap';
 
 // Progressive Scroll-Reveal Slide Controller
 function initScrollReveals() {
+    window.__civicMotionReady = true;
     const targets = document.querySelectorAll('[data-reveal]');
     if (!targets.length) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion || typeof IntersectionObserver === 'undefined') {
         targets.forEach((el) => el.classList.add('is-revealed'));
         return;
@@ -20,12 +21,20 @@ function initScrollReveals() {
             });
         },
         {
-            threshold: 0.1,
-            rootMargin: '0px 0px -36px 0px',
+            threshold: 0.01,
+            rootMargin: '0px 0px 60px 0px',
         }
     );
 
-    targets.forEach((el) => observer.observe(el));
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    targets.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh + 40) {
+            el.classList.add('is-revealed');
+        } else {
+            observer.observe(el);
+        }
+    });
 }
 
 // Info Ticker Rotator (Smooth vertical slide + reliable fallback regardless of Alpine/reduced-motion)

@@ -3,25 +3,32 @@
 <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-messaging-compat.js"></script>
 <script>
     (function () {
-        if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-            return;
-        }
+        try {
+            if (
+                typeof firebase === 'undefined' ||
+                !('Notification' in window) ||
+                !('serviceWorker' in navigator) ||
+                !firebase.messaging ||
+                (typeof firebase.messaging.isSupported === 'function' && !firebase.messaging.isSupported())
+            ) {
+                return;
+            }
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDAMUGg-o72j-egvDYd7Oyrqp3nHuAKyQI",
-            authDomain: "web-desa-2.firebaseapp.com",
-            projectId: "web-desa-2",
-            storageBucket: "web-desa-2.firebasestorage.app",
-            messagingSenderId: "657616649021",
-            appId: "1:657616649021:web:8e482d65d1a8e6fde2e354",
-            measurementId: "G-3SYY9V1RKY"
-        };
+            const firebaseConfig = {
+                apiKey: "AIzaSyDAMUGg-o72j-egvDYd7Oyrqp3nHuAKyQI",
+                authDomain: "web-desa-2.firebaseapp.com",
+                projectId: "web-desa-2",
+                storageBucket: "web-desa-2.firebasestorage.app",
+                messagingSenderId: "657616649021",
+                appId: "1:657616649021:web:8e482d65d1a8e6fde2e354",
+                measurementId: "G-3SYY9V1RKY"
+            };
 
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
 
-        const messaging = firebase.messaging();
+            const messaging = firebase.messaging();
         const vapidKey = 'BFpwFu42pMkQ0K0PcXAVvvp6-llb5waQ33fuTr2yuVZt_IIdF0wKoHrcbR3Pw8nAlaAkdZNvLDgnJyF8qSNYx7Y';
         const tokenStorageKey = 'fcm_token_user_{{ Auth::id() }}';
         let swRegistration = null;
@@ -88,7 +95,10 @@
             }
         });
 
-        initFirebaseMessaging();
+            initFirebaseMessaging();
+        } catch (err) {
+            console.warn('Firebase messaging disabled on this browser:', err?.message || err);
+        }
     })();
 </script>
 @endauth
