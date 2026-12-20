@@ -1,7 +1,7 @@
 @extends('pemerintah.layout')
 
 @section('pemerintah_title', 'Pemerintah Desa')
-@section('pemerintah_subtitle', 'Bagan hierarki Kepala Desa, Sekretaris Desa, serta perangkat pelaksana dan kewilayahan.')
+@section('pemerintah_subtitle', 'Bagan hierarki Susunan Organisasi dan Tata Kerja Pemerintah Desa Camplong II.')
 @section('pemerintah_breadcrumb', 'Pemerintah Desa')
 
 @section('pemerintah_content')
@@ -20,12 +20,6 @@
         if ($unclassified->isNotEmpty()) {
             $kasis = $kasis->concat($unclassified)->values();
         }
-
-        $branches = collect([
-            ['title' => 'Unsur Sekretariat', 'subtitle' => 'Kepala Urusan (Kaur)', 'icon' => 'fa-folder-open', 'items' => $kaurs],
-            ['title' => 'Pelaksana Teknis', 'subtitle' => 'Kepala Seksi (Kasi)', 'icon' => 'fa-gears', 'items' => $kasis],
-            ['title' => 'Pelaksana Kewilayahan', 'subtitle' => 'Kepala Dusun', 'icon' => 'fa-map-location-dot', 'items' => $kadus],
-        ])->filter(fn ($b) => $b['items']->isNotEmpty())->values();
 
         $makePayload = function ($person, $badge, $fallbackTask) {
             return [
@@ -55,134 +49,224 @@
             <div class="flex flex-wrap items-end justify-between gap-4 border-b border-desa-line pb-4">
                 <div>
                     <span class="civic-eyebrow">Susunan Organisasi &amp; Tata Kerja</span>
-                    <h2 class="civic-heading mt-1 text-lg sm:text-xl">Struktur Hirarki Pemerintah Desa</h2>
+                    <h2 class="civic-heading mt-1 text-lg sm:text-xl">Bagan Struktur Pemerintah Desa</h2>
                 </div>
                 <div class="inline-flex items-center gap-2 rounded-lg border border-desa-line bg-desa-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-desa-body">
                     <i class="fa-solid fa-sitemap text-desa-700" aria-hidden="true"></i>
-                    <span>{{ $officials->count() }} Aparatur Aktif &middot; Klik node untuk tupoksi</span>
+                    <span>{{ $officials->count() }} Aparatur Aktif &middot; Klik node untuk detail</span>
                 </div>
             </div>
 
-            {{-- Bagan Hirarki Organisasi --}}
-            <div class="rounded-2xl border border-desa-line bg-desa-50/50 p-4 sm:p-6 lg:p-8">
-                <div class="flex flex-col items-center">
-                    {{-- LEVEL 1: KEPALA DESA --}}
-                    @if ($kades)
-                        @php $kadesPayload = $makePayload($kades, 'Pimpinan Desa', 'Memimpin penyelenggaraan pemerintahan desa, pembangunan, pembinaan, dan pemberdayaan masyarakat.'); @endphp
-                        <button type="button"
-                            @click="$dispatch('open-official-dialog', {{ \Illuminate\Support\Js::from($kadesPayload) }})"
-                            class="group relative w-full max-w-sm rounded-2xl border-2 border-desa-800 bg-desa-900 p-3.5 text-left text-white shadow-md transition-all hover:bg-desa-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-desa-700">
-                            <div class="flex items-center gap-3.5">
-                                <img src="{{ $kades->photo }}" alt="Foto {{ $kades->name }}" width="56" height="56"
-                                    class="h-14 w-14 rounded-xl border border-white/20 bg-desa-800 object-cover object-top shrink-0">
-                                <div class="min-w-0 flex-1">
-                                    <span class="inline-block rounded-md bg-desa-400/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-desa-200">
-                                        {{ $kades->position }}
-                                    </span>
-                                    <h3 class="mt-1 truncate font-display text-sm sm:text-base font-bold text-white">
-                                        {{ $kades->name }}
-                                    </h3>
+            {{-- Bagan SOTK Modern --}}
+            <div class="rounded-2xl border border-desa-line bg-desa-50/60 p-4 sm:p-6 lg:p-8">
+
+                {{-- LEVEL 1: KEPALA DESA + GARIS KOORDINASI KE BPD --}}
+                <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-4">
+                    <div class="hidden lg:block lg:col-span-4"></div>
+
+                    <div class="lg:col-span-4 flex justify-center relative">
+                        @if ($kades)
+                            @php $kadesPayload = $makePayload($kades, 'Pimpinan Desa', 'Memimpin penyelenggaraan pemerintahan desa, pembangunan, pembinaan, dan pemberdayaan masyarakat.'); @endphp
+                            <button type="button"
+                                @click="$dispatch('open-official-dialog', {{ \Illuminate\Support\Js::from($kadesPayload) }})"
+                                class="group relative z-10 w-full max-w-xs rounded-2xl border-2 border-desa-800 bg-desa-900 p-3 text-left text-white shadow-md transition-all hover:bg-desa-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-desa-700">
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ $kades->photo }}" alt="Foto {{ $kades->name }}" width="48" height="48"
+                                        class="h-12 w-12 rounded-xl border border-white/20 bg-desa-800 object-cover object-top shrink-0">
+                                    <div class="min-w-0 flex-1">
+                                        <span class="inline-block rounded bg-desa-400/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-desa-200">
+                                            {{ $kades->position }}
+                                        </span>
+                                        <h3 class="mt-0.5 truncate font-display text-sm font-bold text-white">
+                                            {{ $kades->name }}
+                                        </h3>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-desa-200/70 group-hover:translate-x-0.5 transition-transform shrink-0" aria-hidden="true"></i>
                                 </div>
-                                <i class="fa-solid fa-chevron-right text-xs text-desa-200/70 transition-transform group-hover:translate-x-0.5 shrink-0" aria-hidden="true"></i>
-                            </div>
-                        </button>
-                    @endif
-
-                    {{-- Garis Vertikal Turun ke Sekdes / Cabang --}}
-                    @if ($sekdes || $branches->isNotEmpty())
-                        <div class="h-6 w-0.5 bg-desa-400" aria-hidden="true"></div>
-                    @endif
-
-                    {{-- LEVEL 2: SEKRETARIS DESA --}}
-                    @if ($sekdes)
-                        @php $sekdesPayload = $makePayload($sekdes, 'Sekretariat Desa', 'Membantu Kepala Desa dalam bidang administrasi pemerintahan, perencanaan, keuangan, dan tata usaha.'); @endphp
-                        <button type="button"
-                            @click="$dispatch('open-official-dialog', {{ \Illuminate\Support\Js::from($sekdesPayload) }})"
-                            class="group relative w-full max-w-sm rounded-xl border-2 border-desa-700/70 bg-white p-3 text-left shadow-xs transition-all hover:border-desa-800 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-desa-700">
-                            <div class="flex items-center gap-3">
-                                <img src="{{ $sekdes->photo }}" alt="Foto {{ $sekdes->name }}" width="48" height="48"
-                                    class="h-12 w-12 rounded-xl border border-desa-line bg-desa-50 object-cover object-top shrink-0">
-                                <div class="min-w-0 flex-1">
-                                    <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-desa-700">
-                                        {{ $sekdes->position }}
-                                    </p>
-                                    <h3 class="mt-0.5 truncate font-display text-sm font-bold text-desa-950 group-hover:text-desa-800">
-                                        {{ $sekdes->name }}
-                                    </h3>
-                                </div>
-                                <i class="fa-solid fa-chevron-right text-[11px] text-desa-400 transition-transform group-hover:translate-x-0.5 shrink-0" aria-hidden="true"></i>
-                            </div>
-                        </button>
-
-                        @if ($branches->isNotEmpty())
-                            <div class="h-6 w-0.5 bg-desa-400" aria-hidden="true"></div>
+                            </button>
                         @endif
-                    @endif
+                    </div>
 
-                    {{-- LEVEL 3: GARIS CABANG HORIZONTAL + UNIT PELAKSANA --}}
-                    @if ($branches->isNotEmpty())
-                        <div class="w-full">
-                            {{-- Garis horizontal penghubung antar kolom (desktop) --}}
-                            @if ($branches->count() > 1)
-                                <div class="hidden lg:grid {{ $branches->count() === 2 ? 'grid-cols-2' : 'grid-cols-3' }} px-12" aria-hidden="true">
-                                    @foreach ($branches as $idx => $branch)
-                                        <div class="relative h-5">
-                                            @if ($idx === 0)
-                                                <div class="absolute top-0 right-0 left-1/2 h-0.5 bg-desa-400"></div>
-                                            @elseif ($idx === $branches->count() - 1)
-                                                <div class="absolute top-0 left-0 right-1/2 h-0.5 bg-desa-400"></div>
-                                            @else
-                                                <div class="absolute inset-x-0 top-0 h-0.5 bg-desa-400"></div>
-                                            @endif
-                                            <div class="mx-auto h-full w-0.5 bg-desa-400"></div>
+                    {{-- Garis Koordinasi Putus-putus ke BPD --}}
+                    <div class="lg:col-span-4 flex items-center justify-center lg:justify-start">
+                        <div class="hidden lg:block w-10 border-t-2 border-dashed border-desa-400 -ml-4 mr-2" aria-hidden="true"></div>
+                        <a href="{{ route('pemerintah.bpd') }}"
+                            class="inline-flex items-center gap-2.5 rounded-xl border border-dashed border-desa-400 bg-white px-4 py-2.5 text-xs font-bold text-desa-900 shadow-2xs hover:border-desa-800 hover:bg-desa-50 transition-colors">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-desa-100 text-desa-800">
+                                <i class="fa-solid fa-scale-balanced text-xs" aria-hidden="true"></i>
+                            </span>
+                            <span>B P D</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-desa-400" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- TENGAH: GARIS POROS KOMANDO (SOLID) + KOORDINASI (PUTUS-PUTUS) --}}
+                <div class="relative py-6">
+                    {{-- Garis Vertikal Poros Tengah (Desktop) --}}
+                    <div class="hidden lg:block absolute left-1/2 top-0 bottom-0 -translate-x-1/2" aria-hidden="true">
+                        <div class="flex h-full items-stretch gap-1">
+                            <div class="w-0.5 bg-desa-700"></div>
+                            <div class="border-l-2 border-dashed border-desa-400"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        {{-- BARIS LEMBAGA KEMASYARAKATAN (KIRI - GARIS KOORDINASI) --}}
+                        <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-4">
+                            <div class="lg:col-span-5 flex items-center justify-center lg:justify-end">
+                                <a href="{{ route('lembaga.lpm') }}"
+                                    class="inline-flex items-center gap-2.5 rounded-xl border border-dashed border-desa-400 bg-white px-4 py-2.5 text-xs font-bold text-desa-900 shadow-2xs hover:border-desa-800 hover:bg-desa-50 transition-colors">
+                                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-desa-100 text-desa-800">
+                                        <i class="fa-solid fa-people-group text-xs" aria-hidden="true"></i>
+                                    </span>
+                                    <span>Lembaga Kemasyarakatan</span>
+                                </a>
+                                <div class="hidden lg:block w-14 border-t-2 border-dashed border-desa-400 ml-2 -mr-4" aria-hidden="true"></div>
+                            </div>
+                            <div class="hidden lg:block lg:col-span-7"></div>
+                        </div>
+
+                        {{-- BARIS SEKRETARIS DESA (KANAN) & KAUR (DI BAWAH SEKRETARIS) + KASIE (KIRI) --}}
+                        <div class="grid grid-cols-1 lg:grid-cols-12 items-start gap-5">
+                            {{-- Kiri: Kasie Pemerintahan / Pelaksana Teknis --}}
+                            <div class="lg:col-span-5 lg:pt-14">
+                                @if ($kasis->isNotEmpty())
+                                    <div class="relative flex items-start lg:justify-end">
+                                        <div class="w-full max-w-xs space-y-2.5">
+                                            <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-desa-muted lg:text-right">
+                                                Pelaksana Teknis
+                                            </p>
+                                            @foreach ($kasis as $kasi)
+                                                @php $kasiPayload = $makePayload($kasi, 'Pelaksana Teknis', 'Melaksanakan tugas pelaksana teknis pemerintahan dan pelayanan masyarakat.'); @endphp
+                                                <button type="button"
+                                                    @click="$dispatch('open-official-dialog', {{ \Illuminate\Support\Js::from($kasiPayload) }})"
+                                                    class="group flex w-full items-center gap-3 rounded-xl border border-desa-line bg-white p-2.5 text-left shadow-2xs transition-all hover:border-desa-700 hover:shadow-sm">
+                                                    <img src="{{ $kasi->photo }}" alt="Foto {{ $kasi->name }}" width="40" height="40" loading="lazy"
+                                                        class="h-10 w-10 rounded-lg border border-desa-100 bg-desa-50 object-cover object-top shrink-0">
+                                                    <div class="min-w-0 flex-1">
+                                                        <p class="truncate font-mono text-[10px] font-bold uppercase text-desa-700">{{ $kasi->position }}</p>
+                                                        <p class="truncate font-display text-xs font-bold text-desa-950">{{ $kasi->name }}</p>
+                                                    </div>
+                                                    <i class="fa-solid fa-chevron-right text-[10px] text-desa-400 group-hover:translate-x-0.5 transition-transform shrink-0" aria-hidden="true"></i>
+                                                </button>
+                                            @endforeach
                                         </div>
-                                    @endforeach
-                                </div>
-                            @endif
+                                        {{-- Garis Komando & Koordinasi ke Poros Tengah --}}
+                                        <div class="hidden lg:flex flex-col gap-1 w-14 mt-9 ml-2 -mr-4 shrink-0" aria-hidden="true">
+                                            <div class="h-0.5 w-full bg-desa-700"></div>
+                                            <div class="w-full border-t-2 border-dashed border-desa-400"></div>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
 
-                            <div class="grid grid-cols-1 {{ $branches->count() === 2 ? 'lg:grid-cols-2' : ($branches->count() >= 3 ? 'lg:grid-cols-3' : '') }} gap-5 items-start">
-                                @foreach ($branches as $branch)
-                                    <div class="space-y-2.5">
-                                        {{-- Header Cabang --}}
-                                        <div class="flex items-center gap-2.5 rounded-xl border border-desa-200 bg-desa-100/80 px-3.5 py-2.5">
-                                            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-desa-800 text-white text-xs shrink-0">
-                                                <i class="fa-solid {{ $branch['icon'] }}" aria-hidden="true"></i>
-                                            </span>
-                                            <div class="min-w-0">
-                                                <p class="font-display text-xs font-bold text-desa-950 truncate">{{ $branch['title'] }}</p>
-                                                <p class="text-[11px] text-desa-muted truncate">{{ $branch['subtitle'] }}</p>
+                            <div class="hidden lg:block lg:col-span-2"></div>
+
+                            {{-- Kanan: Sekretaris Desa -> Cabang Kaur --}}
+                            <div class="lg:col-span-5">
+                                @if ($sekdes)
+                                    @php $sekdesPayload = $makePayload($sekdes, 'Sekretariat Desa', 'Membantu Kepala Desa dalam bidang administrasi pemerintahan, perencanaan, keuangan, dan tata usaha.'); @endphp
+                                    <div class="relative flex items-center">
+                                        {{-- Garis Komando & Koordinasi dari Poros Tengah --}}
+                                        <div class="hidden lg:flex flex-col gap-1 w-12 mr-2 -ml-4 shrink-0" aria-hidden="true">
+                                            <div class="h-0.5 w-full bg-desa-700"></div>
+                                            <div class="w-full border-t-2 border-dashed border-desa-400"></div>
+                                        </div>
+
+                                        <button type="button"
+                                            @click="$dispatch('open-official-dialog', {{ \Illuminate\Support\Js::from($sekdesPayload) }})"
+                                            class="group w-full max-w-xs rounded-xl border-2 border-desa-700/70 bg-white p-2.5 text-left shadow-xs transition-all hover:border-desa-800 hover:shadow-sm">
+                                            <div class="flex items-center gap-3">
+                                                <img src="{{ $sekdes->photo }}" alt="Foto {{ $sekdes->name }}" width="44" height="44"
+                                                    class="h-11 w-11 rounded-lg border border-desa-line bg-desa-50 object-cover object-top shrink-0">
+                                                <div class="min-w-0 flex-1">
+                                                    <p class="truncate font-mono text-[10px] font-bold uppercase text-desa-700">{{ $sekdes->position }}</p>
+                                                    <p class="truncate font-display text-xs sm:text-sm font-bold text-desa-950">{{ $sekdes->name }}</p>
+                                                </div>
+                                                <i class="fa-solid fa-chevron-right text-[10px] text-desa-400 group-hover:translate-x-0.5 transition-transform shrink-0" aria-hidden="true"></i>
                                             </div>
-                                        </div>
+                                        </button>
+                                    </div>
+                                @endif
 
-                                        {{-- Node Anggota dengan Garis Cabang Vertikal di Kiri --}}
-                                        <div class="relative ml-4 border-l-2 border-desa-300 pl-4 space-y-2 pt-1">
-                                            @foreach ($branch['items'] as $person)
-                                                @php $personPayload = $makePayload($person, $branch['title'], 'Melaksanakan tugas penyelenggaraan pemerintahan dan pelayanan administrasi sesuai bidang jabatan.'); @endphp
+                                {{-- Cabang Kaur di Bawah Sekretaris --}}
+                                @if ($kaurs->isNotEmpty())
+                                    <div class="relative mt-0 lg:pl-10">
+                                        <div class="h-5 w-0.5 bg-desa-700 ml-6 lg:ml-24" aria-hidden="true"></div>
+                                        <div class="relative border-l-2 border-desa-700 ml-6 lg:ml-24 pl-4 space-y-2.5">
+                                            @foreach ($kaurs as $kaur)
+                                                @php $kaurPayload = $makePayload($kaur, 'Unsur Sekretariat', 'Membantu Sekretaris Desa dalam urusan administrasi umum, perencanaan, dan pengelolaan keuangan desa.'); @endphp
                                                 <div class="relative">
-                                                    <span class="absolute -left-4 top-1/2 h-0.5 w-4 -translate-y-1/2 bg-desa-300" aria-hidden="true"></span>
+                                                    <span class="absolute -left-4 top-1/2 h-0.5 w-4 -translate-y-1/2 bg-desa-700" aria-hidden="true"></span>
                                                     <button type="button"
-                                                        @click="$dispatch('open-official-dialog', {{ \Illuminate\Support\Js::from($personPayload) }})"
-                                                        class="group flex w-full items-center gap-3 rounded-xl border border-desa-line bg-white px-3 py-2.5 text-left transition-all hover:border-desa-700/60 hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-desa-700">
-                                                        <img src="{{ $person->photo }}" alt="Foto {{ $person->name }}" width="40" height="40" loading="lazy"
+                                                        @click="$dispatch('open-official-dialog', {{ \Illuminate\Support\Js::from($kaurPayload) }})"
+                                                        class="group flex w-full max-w-xs items-center gap-3 rounded-xl border border-desa-line bg-white p-2.5 text-left shadow-2xs transition-all hover:border-desa-700 hover:shadow-sm">
+                                                        <img src="{{ $kaur->photo }}" alt="Foto {{ $kaur->name }}" width="40" height="40" loading="lazy"
                                                             class="h-10 w-10 rounded-lg border border-desa-100 bg-desa-50 object-cover object-top shrink-0">
                                                         <div class="min-w-0 flex-1">
-                                                            <p class="truncate font-mono text-[10px] font-bold uppercase tracking-wide text-desa-700">
-                                                                {{ $person->position }}
-                                                            </p>
-                                                            <p class="truncate font-display text-xs sm:text-sm font-bold text-desa-950 group-hover:text-desa-800">
-                                                                {{ $person->name }}
-                                                            </p>
+                                                            <p class="truncate font-mono text-[10px] font-bold uppercase text-desa-700">{{ $kaur->position }}</p>
+                                                            <p class="truncate font-display text-xs font-bold text-desa-950">{{ $kaur->name }}</p>
                                                         </div>
-                                                        <i class="fa-solid fa-chevron-right text-[10px] text-desa-400 transition-transform group-hover:translate-x-0.5 shrink-0" aria-hidden="true"></i>
+                                                        <i class="fa-solid fa-chevron-right text-[10px] text-desa-400 group-hover:translate-x-0.5 transition-transform shrink-0" aria-hidden="true"></i>
                                                     </button>
                                                 </div>
                                             @endforeach
                                         </div>
                                     </div>
-                                @endforeach
+                                @endif
                             </div>
                         </div>
-                    @endif
+                    </div>
+                </div>
+
+                {{-- LEVEL BAWAH: PELAKSANA KEWILAYAHAN (DUSUN I - VI) --}}
+                @if ($kadus->isNotEmpty())
+                    <div class="relative pt-1">
+                        {{-- Garis Horizontal Distribusi Dusun (Desktop) --}}
+                        <div class="hidden lg:block mx-8 border-t-2 border-desa-700 relative" aria-hidden="true">
+                            <div class="border-t-2 border-dashed border-desa-400 mt-1"></div>
+                        </div>
+
+                        <div class="mt-3 lg:mt-0 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                            @foreach ($kadus as $dusun)
+                                @php $dusunPayload = $makePayload($dusun, 'Pelaksana Kewilayahan', 'Melaksanakan pembinaan ketenteraman, pelaksanaan pembangunan, dan pelayanan warga di wilayah dusun.'); @endphp
+                                <div class="relative flex flex-col items-center">
+                                    {{-- Konektor Vertikal ke tiap Dusun (Desktop) --}}
+                                    <div class="hidden lg:flex items-stretch gap-1 h-5" aria-hidden="true">
+                                        <div class="w-0.5 bg-desa-700"></div>
+                                        <div class="border-l-2 border-dashed border-desa-400"></div>
+                                    </div>
+
+                                    <button type="button"
+                                        @click="$dispatch('open-official-dialog', {{ \Illuminate\Support\Js::from($dusunPayload) }})"
+                                        class="group w-full rounded-xl border border-desa-line bg-white p-2.5 text-center shadow-2xs transition-all hover:border-desa-700 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-desa-700">
+                                        <img src="{{ $dusun->photo }}" alt="Foto {{ $dusun->name }}" width="40" height="40" loading="lazy"
+                                            class="mx-auto h-10 w-10 rounded-lg border border-desa-100 bg-desa-50 object-cover object-top">
+                                        <p class="mt-2 truncate font-mono text-[10px] font-bold uppercase text-desa-700">
+                                            {{ $dusun->position }}
+                                        </p>
+                                        <p class="mt-0.5 truncate font-display text-xs font-bold text-desa-950 group-hover:text-desa-800">
+                                            {{ $dusun->name }}
+                                        </p>
+                                    </button>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                {{-- LEGENDA GARIS KOMANDO & KOORDINASI --}}
+                <div class="mt-7 pt-4 border-t border-desa-line flex flex-wrap items-center gap-6 text-xs text-desa-body">
+                    <span class="font-display font-bold text-desa-950">Keterangan:</span>
+                    <div class="inline-flex items-center gap-2.5">
+                        <span class="inline-block w-8 h-0.5 bg-desa-700" aria-hidden="true"></span>
+                        <span>Garis Komando</span>
+                    </div>
+                    <div class="inline-flex items-center gap-2.5">
+                        <span class="inline-block w-8 border-t-2 border-dashed border-desa-400" aria-hidden="true"></span>
+                        <span>Garis Koordinasi</span>
+                    </div>
                 </div>
             </div>
         </div>
