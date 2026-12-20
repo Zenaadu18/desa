@@ -1,115 +1,192 @@
-@extends('layouts.app')
-@section('no-hero')
-@endsection
-@section('content')
-@php 
-    $totalPenduduk = \App\Models\Penduduks::count() ?: 3627; 
+@extends('statistik.layout')
+
+@section('statistik_title', 'Sensus & Demografi Penduduk')
+@section('statistik_subtitle', 'Komposisi jenis kelamin, agama, tingkat pendidikan, dan latar belakang etnis penduduk aktif Desa Camplong II.')
+@section('statistik_crumb', 'Kependudukan')
+
+@section('statistik_content')
+@php
+    $totalPenduduk = (int) ($totalPenduduk ?? 0);
+    $lakiLaki = (int) ($gender->firstWhere('jenis_kelamin', 'L')->total ?? 0);
+    $perempuan = (int) ($gender->firstWhere('jenis_kelamin', 'P')->total ?? 0);
+    $etnisUtama = $etnis->first();
+    $agamaUtama = $agama->first();
+    $persenAgamaUtama = $totalPenduduk > 0 && $agamaUtama ? ($agamaUtama->total / $totalPenduduk) * 100 : 0;
 @endphp
 
-<div class="bg-[#f8fafc] min-h-screen pb-24 font-['Plus_Jakarta_Sans',sans-serif]">
-    {{-- Header Section --}}
-   <div class="bg-gradient-to-br from-blue-900 via-blue-900 to-indigo-900 pt-20 pb-48 px-6 text-center relative overflow-hidden">
-        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px]"></div>
-        <div class="relative z-10">
-            <h1 class="text-4xl md:text-5xl font-[900] text-white uppercase italic tracking-tighter">Sensus & Demografi</h1>
-            <p class="text-blue-300 mt-4 text-[10px] font-black uppercase tracking-[0.4em]">Data Terpadu Desa Camplong II Tahun 2024</p>
+<div class="space-y-6">
+    {{-- Quick Stats Row --}}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="civic-card p-5" data-reveal="up">
+            <p class="text-[11px] font-bold text-desa-muted uppercase tracking-wider">Total Penduduk Aktif</p>
+            <p class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-desa-950 tabular-nums">{{ number_format($totalPenduduk) }}</p>
+            <p class="mt-1 text-xs text-desa-muted">Jiwa terdata</p>
+        </div>
+        <div class="civic-card p-5" data-reveal="up" style="--reveal-delay: 50ms">
+            <p class="text-[11px] font-bold text-desa-muted uppercase tracking-wider">Laki-laki</p>
+            <p class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-desa-800 tabular-nums">{{ number_format($lakiLaki) }}</p>
+            <p class="mt-1 text-xs text-desa-muted tabular-nums">
+                {{ $totalPenduduk > 0 ? number_format(($lakiLaki / $totalPenduduk) * 100, 1) : '0.0' }}% dari total
+            </p>
+        </div>
+        <div class="civic-card p-5" data-reveal="up" style="--reveal-delay: 100ms">
+            <p class="text-[11px] font-bold text-desa-muted uppercase tracking-wider">Perempuan</p>
+            <p class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-desa-warm tabular-nums">{{ number_format($perempuan) }}</p>
+            <p class="mt-1 text-xs text-desa-muted tabular-nums">
+                {{ $totalPenduduk > 0 ? number_format(($perempuan / $totalPenduduk) * 100, 1) : '0.0' }}% dari total
+            </p>
+        </div>
+        <div class="civic-card p-5" data-reveal="up" style="--reveal-delay: 150ms">
+            <p class="text-[11px] font-bold text-desa-muted uppercase tracking-wider">
+                Etnis {{ $etnisUtama->etnis ?? 'Mayoritas' }}
+            </p>
+            <p class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-desa-sage tabular-nums">
+                {{ number_format((int) ($etnisUtama->total ?? 0)) }}
+            </p>
+            <p class="mt-1 text-xs text-desa-muted tabular-nums">
+                {{ $totalPenduduk > 0 && $etnisUtama ? number_format(($etnisUtama->total / $totalPenduduk) * 100, 1) : '0.0' }}% populasi
+            </p>
         </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-6 -mt-32 space-y-12 relative z-20">
-        
-        {{-- Quick Stats Row --}}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-            @foreach(['Total Penduduk' => $totalPenduduk, 'Laki-laki' => 1806, 'Perempuan' => 1821, 'Etnis Timor' => 3444] as $label => $val)
-            <div class="bg-white/90 backdrop-blur-md p-6 rounded-[2rem] shadow-xl border border-white flex flex-col items-center">
-                <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ $label }}</span>
-                <h3 class="text-2xl font-[900] text-blue-900 italic">{{ number_format($val) }}</h3>
-            </div>
-            @endforeach
-        </div>
+    {{-- Main Content: Gender & Agama --}}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {{-- Gender Card --}}
+        <div class="civic-card p-6 sm:p-7 flex flex-col justify-between" data-reveal="up">
+            <div>
+                <div class="flex items-center justify-between gap-4 mb-6">
+                    <div>
+                        <p class="civic-eyebrow mb-1">Komposisi Gender</p>
+                        <h2 class="civic-heading">Distribusi Jenis Kelamin</h2>
+                    </div>
+                    <span class="w-10 h-10 rounded-xl bg-desa-100 text-desa-800 flex items-center justify-center shrink-0">
+                        <i class="fas fa-venus-mars" aria-hidden="true"></i>
+                    </span>
+                </div>
 
-        {{-- Main Content: Gender & Agama --}}
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
-            {{-- Gender Card --}}
-            <div class="bg-white rounded-[3rem] p-10 shadow-xl">
-                <h4 class="text-blue-900 font-black uppercase text-xs mb-8 flex justify-between items-center">
-                    <span>Distribusi Gender (Tabel 1.3)</span>
-                    <i class="fas fa-venus-mars text-orange-500 text-lg"></i>
-                </h4>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-                    <canvas id="chartGender"></canvas>
-                    <div class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
+                    <div class="max-w-[200px] mx-auto w-full">
+                        <canvas id="chartGender" aria-label="Grafik distribusi jenis kelamin"></canvas>
+                    </div>
+                    <div class="space-y-3">
                         @foreach($gender as $g)
-                        @php $p = ($g->total / $totalPenduduk) * 100; @endphp
-                        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                            <p class="text-[10px] font-bold text-slate-400 uppercase">{{ $g->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</p>
-                            <h5 class="text-xl font-black text-blue-900">{{ number_format($g->total) }} <span class="text-xs text-orange-500 italic">{{ number_format($p, 1) }}%</span></h5>
-                        </div>
+                            @php
+                                $persen = $totalPenduduk > 0 ? ($g->total / $totalPenduduk) * 100 : 0;
+                                $isMale = $g->jenis_kelamin === 'L';
+                            @endphp
+                            <div class="p-4 rounded-xl bg-desa-50 border border-desa-100">
+                                <div class="flex items-center justify-between text-xs font-semibold text-desa-muted mb-1">
+                                    <span>{{ $isMale ? 'Laki-laki' : 'Perempuan' }}</span>
+                                    <span class="font-bold {{ $isMale ? 'text-desa-800' : 'text-desa-warm' }} tabular-nums">
+                                        {{ number_format($persen, 1) }}%
+                                    </span>
+                                </div>
+                                <p class="font-display text-xl font-extrabold text-desa-950 tabular-nums">
+                                    {{ number_format($g->total) }} <span class="text-xs font-medium text-desa-muted">Jiwa</span>
+                                </p>
+                            </div>
                         @endforeach
                     </div>
                 </div>
-                <div class="mt-8 p-6 bg-blue-50/50 rounded-2xl text-[11px] text-slate-600 leading-relaxed italic border border-blue-100">
-                    Proporsi penduduk berdasarkan jenis kelamin di Desa Camplong II menunjukkan rasio yang sangat seimbang. Kondisi ini mendukung stabilitas sosial dan ketersediaan tenaga kerja yang produktif dari kedua gender.
-                </div>
             </div>
 
-            {{-- Agama Card --}}
-            <div class="bg-white rounded-[3rem] p-10 shadow-xl">
-                <h4 class="text-blue-900 font-black uppercase text-xs mb-8">Komposisi Agama (Tabel 1.4)</h4>
-                <div class="overflow-hidden rounded-2xl border border-slate-50">
+            <div class="mt-6 p-4 rounded-xl bg-desa-50 border border-dashed border-desa-line text-xs text-desa-body leading-relaxed">
+                Proporsi penduduk berdasarkan jenis kelamin di Desa Camplong II menunjukkan rasio yang seimbang dan mendukung ketersediaan tenaga produktif desa.
+            </div>
+        </div>
+
+        {{-- Agama Card --}}
+        <div class="civic-card p-6 sm:p-7 flex flex-col justify-between" data-reveal="up" style="--reveal-delay: 80ms">
+            <div>
+                <div class="flex items-center justify-between gap-4 mb-6">
+                    <div>
+                        <p class="civic-eyebrow mb-1">Data Keagamaan</p>
+                        <h2 class="civic-heading">Komposisi Agama</h2>
+                    </div>
+                    <span class="w-10 h-10 rounded-xl bg-desa-100 text-desa-800 flex items-center justify-center shrink-0">
+                        <i class="fas fa-praying-hands" aria-hidden="true"></i>
+                    </span>
+                </div>
+
+                <div class="overflow-hidden rounded-xl border border-desa-line">
                     <table class="w-full text-left">
-                        <thead class="bg-slate-900 text-white text-[9px] uppercase font-bold tracking-widest">
-                            <tr><th class="px-6 py-4">Agama</th><th class="px-6 py-4">Jiwa</th><th class="px-6 py-4 text-right">%</th></tr>
-                        </thead>
-                        <tbody class="text-sm font-bold text-blue-900 divide-y divide-slate-50">
-                            @foreach($agama as $a)
+                        <thead class="bg-desa-900 text-white text-[11px] uppercase font-bold tracking-wider">
                             <tr>
-                                <td class="px-6 py-4 uppercase text-[10px]">{{ $a->agama }}</td>
-                                <td class="px-6 py-4 italic">{{ number_format($a->total) }}</td>
-                                <td class="px-6 py-4 text-right text-orange-500 font-black">{{ number_format(($a->total/$totalPenduduk)*100, 2) }}%</td>
+                                <th class="px-5 py-3.5">Agama</th>
+                                <th class="px-5 py-3.5">Jumlah</th>
+                                <th class="px-5 py-3.5 text-right">Persentase</th>
                             </tr>
+                        </thead>
+                        <tbody class="text-sm text-desa-ink divide-y divide-desa-100 bg-white">
+                            @foreach($agama as $a)
+                                @php $pAgama = $totalPenduduk > 0 ? ($a->total / $totalPenduduk) * 100 : 0; @endphp
+                                <tr class="hover:bg-desa-50/70 transition-colors">
+                                    <td class="px-5 py-3.5 font-semibold text-desa-950">{{ $a->agama }}</td>
+                                    <td class="px-5 py-3.5 font-bold tabular-nums">{{ number_format($a->total) }} <span class="text-xs font-normal text-desa-muted">Jiwa</span></td>
+                                    <td class="px-5 py-3.5 text-right font-bold text-desa-800 tabular-nums">{{ number_format($pAgama, 2) }}%</td>
+                                </tr>
                             @endforeach
                         </tbody>
                     </table>
                 </div>
-                <p class="mt-6 text-[11px] text-slate-500 text-center font-medium italic">
-                    Mayoritas penduduk menganut agama <strong>Kristen/Protestan</strong> (94,70%), mencerminkan nilai-nilai religiusitas yang kuat di tengah masyarakat.
-                </p>
             </div>
+
+            @if($agamaUtama)
+                <p class="mt-5 text-xs text-desa-muted leading-relaxed">
+                    Mayoritas penduduk menganut agama <strong class="text-desa-950">{{ $agamaUtama->agama }}</strong> ({{ number_format($persenAgamaUtama, 2) }}%), mencerminkan kehidupan sosial dan keagamaan yang harmonis di desa.
+                </p>
+            @endif
+        </div>
+    </div>
+
+    {{-- Etnis Section --}}
+    <div class="civic-card p-6 sm:p-8" data-reveal="up">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div>
+                <p class="civic-eyebrow mb-1">Keragaman Sosial</p>
+                <h2 class="civic-heading">Latar Belakang Etnis</h2>
+            </div>
+            <p class="text-xs text-desa-muted">Total {{ $etnis->count() }} kelompok etnis terdata</p>
         </div>
 
-        {{-- Etnis Section (Horizontal List) --}}
-        <div class="bg-white rounded-[3.5rem] p-12 shadow-xl">
-            <h4 class="text-blue-900 font-black uppercase text-xs mb-10 text-center tracking-[0.4em]">Latar Belakang Etnis (Tabel 1.6)</h4>
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
-                @foreach($etnis as $e)
-                <div class="relative p-6 rounded-[2.5rem] bg-slate-50 border border-slate-100 flex flex-col items-center hover:scale-105 transition-transform group">
-                    <div class="absolute -top-3 -right-3 bg-orange-500 text-white text-[9px] px-2 py-1 rounded-lg font-black italic shadow-lg">
-                        {{ number_format(($e->total/$totalPenduduk)*100, 1) }}%
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            @foreach($etnis as $e)
+                @php $pEtnis = $totalPenduduk > 0 ? ($e->total / $totalPenduduk) * 100 : 0; @endphp
+                <div class="p-4 rounded-xl bg-desa-50 border border-desa-100 hover:border-desa-700/40 transition-colors">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold text-desa-muted uppercase tracking-wide truncate">{{ $e->etnis }}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-desa-800 text-white text-[10px] font-bold tabular-nums">
+                            {{ number_format($pEtnis, 1) }}%
+                        </span>
                     </div>
-                    <p class="text-[9px] font-black text-slate-400 uppercase mb-2">{{ $e->etnis }}</p>
-                    <h3 class="text-2xl font-[900] text-blue-900 italic leading-none">{{ number_format($e->total) }}</h3>
+                    <p class="font-display text-2xl font-extrabold text-desa-950 tabular-nums">{{ number_format($e->total) }}</p>
                 </div>
-                @endforeach
-            </div>
+            @endforeach
         </div>
     </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    new Chart(document.getElementById('chartGender'), {
-        type: 'doughnut',
-        data: {
-            labels: ['L', 'P'],
-            datasets: [{
-                data: [1806, 1821],
-                backgroundColor: ['#1e3a8a', '#f97316'],
-                borderWidth: 5,
-                borderColor: '#ffffff'
-            }]
-        },
-        options: { cutout: '80%', plugins: { legend: { display: false } } }
+    document.addEventListener('DOMContentLoaded', () => {
+        const ctx = document.getElementById('chartGender');
+        if (!ctx || typeof Chart === 'undefined') return;
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Laki-laki', 'Perempuan'],
+                datasets: [{
+                    data: [{{ $lakiLaki }}, {{ $perempuan }}],
+                    backgroundColor: ['#0c4d56', '#c96f2d'],
+                    borderWidth: 4,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                cutout: '76%',
+                plugins: { legend: { display: false } }
+            }
+        });
     });
 </script>
 @endsection
