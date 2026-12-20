@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\StatusPengajuan;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -38,13 +39,22 @@ class PengajuanStatusUpdatedNotification extends Notification
      */
     public function toArray(object $notifiable): array
     {
+        $rawStatus = $this->pengajuan->status;
+        $statusEnum = $rawStatus instanceof StatusPengajuan
+            ? $rawStatus
+            : StatusPengajuan::tryFrom((string) $rawStatus);
+
+        $statusValue = $statusEnum?->value ?? ($rawStatus instanceof \BackedEnum ? (string) $rawStatus->value : (string) $rawStatus);
+        $statusLabel = $statusEnum?->label() ?? $statusValue;
+
         return [
             'title' => 'Pembaruan Status Pengajuan',
             'pengajuan_id' => (string) $this->pengajuan->id,
             'kode_tracking' => (string) $this->pengajuan->kode_tracking,
-            'status' => (string) $this->pengajuan->status,
-            'message' => 'Status pengajuan Anda (' . $this->pengajuan->kode_tracking . ') telah diperbarui menjadi ' . $this->pengajuan->status,
-            'type' => 'status_updated'
+            'status' => $statusValue,
+            'message' => 'Status pengajuan Anda (' . $this->pengajuan->kode_tracking . ') telah diperbarui menjadi ' . $statusLabel,
+            'type' => 'status_updated',
+            'url' => route('pengajuan.show', $this->pengajuan->id),
         ];
     }
 }

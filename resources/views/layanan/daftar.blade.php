@@ -54,7 +54,7 @@
             @endforelse
         </div>
 
-        <div class="mt-10 rounded-2xl bg-civic-navy text-white p-6 sm:p-8 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="mt-10 rounded-2xl bg-desa-900 text-white p-6 sm:p-8 border border-desa-800 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="max-w-xl">
                 <h3 class="text-lg font-bold text-white">Butuh Bantuan Pengajuan?</h3>
                 <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">

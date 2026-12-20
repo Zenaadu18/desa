@@ -4,8 +4,8 @@
 
 @section('content')
 @php
-// Mengambil total penduduk langsung dari database
-$totalPenduduk = \App\Models\Penduduks::count();
+// Gunakan total penduduk hidup dari controller (fallback ke Penduduks::hidup())
+$totalPenduduk = $totalPenduduk ?? \App\Models\Penduduks::hidup()->count();
 @endphp
 
 <div class="bg-[#f8fafc] min-h-screen pb-24 font-['Plus_Jakarta_Sans',sans-serif]">

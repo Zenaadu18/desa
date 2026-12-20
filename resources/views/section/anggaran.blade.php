@@ -3,112 +3,102 @@
     $persen_b = $total_belanja > 0 ? min(100, round(($realisasi_belanja / $total_belanja) * 100, 1)) : 0;
 @endphp
 
-<section class="py-10 lg:py-12 bg-white border-y border-slate-200 cv-auto">
-    <div class="civic-container">
-        <x-section-header
-            eyebrow="Akuntabilitas Publik"
-            title="Transparansi APBDesa {{ $tahun }}"
-            subtitle="Ringkasan realisasi pendapatan dan belanja Pemerintah Desa Camplong II tahun berjalan."
-            :actionHref="route('apbdesa.infografis')"
-            actionLabel="Detail APBDesa"
-        />
+<article data-reveal="up" style="--reveal-delay: 40ms" class="civic-card p-6 flex flex-col" x-data="{ tab: 'pendapatan' }">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-desa-100 pb-4 mb-5">
+        <h3 class="font-display text-base font-bold text-desa-950">APBDesa Tahun Anggaran {{ $tahun }}</h3>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {{-- Ringkasan Pelaksanaan --}}
-            <div class="civic-card p-6 space-y-6">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 class="text-sm font-bold text-slate-900">Ringkasan Pelaksanaan</h3>
-                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 tabular-nums">TA {{ $tahun }}</span>
-                </div>
+        <div class="inline-flex rounded-full bg-desa-50 border border-desa-line p-1 gap-1" role="tablist" aria-label="Rincian APBDesa">
+            <button type="button" role="tab" :aria-selected="(tab === 'pendapatan').toString()" @click="tab = 'pendapatan'"
+                class="rounded-full px-3.5 py-1.5 font-display text-[11px] font-bold transition-colors"
+                :class="tab === 'pendapatan' ? 'bg-desa-700 text-white' : 'text-desa-body hover:text-desa-900'">
+                Pendapatan ({{ $list_pendapatan->count() }})
+            </button>
+            <button type="button" role="tab" :aria-selected="(tab === 'belanja').toString()" @click="tab = 'belanja'"
+                class="rounded-full px-3.5 py-1.5 font-display text-[11px] font-bold transition-colors"
+                :class="tab === 'belanja' ? 'bg-desa-700 text-white' : 'text-desa-body hover:text-desa-900'">
+                Belanja ({{ $list_belanja->count() }})
+            </button>
+        </div>
+    </div>
 
-                <div>
-                    <div class="flex items-baseline justify-between gap-2 mb-1">
-                        <span class="text-xs font-semibold text-slate-600">Realisasi Pendapatan</span>
-                        <span class="text-xs font-bold text-emerald-700 tabular-nums">{{ $persen_p }}%</span>
-                    </div>
-                    <p class="text-lg font-bold text-slate-900 tabular-nums">
-                        Rp {{ number_format($realisasi_pendapatan, 0, ',', '.') }}
-                    </p>
-                    <p class="text-xs text-slate-500 tabular-nums mb-2">
-                        dari target Rp {{ number_format($total_pendapatan, 0, ',', '.') }}
-                    </p>
-                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="bg-emerald-600 h-full rounded-full" style="width: {{ $persen_p }}%"></div>
-                    </div>
-                </div>
-
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-baseline justify-between gap-2 mb-1">
-                        <span class="text-xs font-semibold text-slate-600">Realisasi Belanja</span>
-                        <span class="text-xs font-bold text-amber-700 tabular-nums">{{ $persen_b }}%</span>
-                    </div>
-                    <p class="text-lg font-bold text-slate-900 tabular-nums">
-                        Rp {{ number_format($realisasi_belanja, 0, ',', '.') }}
-                    </p>
-                    <p class="text-xs text-slate-500 tabular-nums mb-2">
-                        dari pagu Rp {{ number_format($total_belanja, 0, ',', '.') }}
-                    </p>
-                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="bg-amber-600 h-full rounded-full" style="width: {{ $persen_b }}%"></div>
-                    </div>
-                </div>
+    {{-- Summary KPIs --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+        <div class="rounded-xl bg-desa-50 border border-desa-100 p-4">
+            <div class="flex items-center justify-between text-xs font-semibold text-desa-muted">
+                <span>Realisasi Pendapatan</span>
+                <span class="font-extrabold text-desa-800 tabular-nums">{{ str_replace('.', ',', $persen_p) }}%</span>
             </div>
-
-            {{-- Sumber Pendapatan --}}
-            <div class="civic-card p-6">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                    <h3 class="text-sm font-bold text-slate-900">Sumber Pendapatan</h3>
-                    <a href="{{ route('apbdesa.pendapatan') }}" class="text-xs font-semibold text-blue-700 hover:underline">Rincian</a>
-                </div>
-                <div class="space-y-4">
-                    @forelse($list_pendapatan as $item)
-                        @php $p = $item->anggaran > 0 ? min(100, round(($item->realisasi / $item->anggaran) * 100)) : 0; @endphp
-                        <div>
-                            <div class="flex justify-between gap-2 text-xs mb-1">
-                                <span class="font-semibold text-slate-800 truncate">{{ $item->kategori }}</span>
-                                <span class="font-bold text-slate-700 tabular-nums shrink-0">{{ $p }}%</span>
-                            </div>
-                            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums mb-1.5">
-                                <span>Rp {{ number_format($item->realisasi, 0, ',', '.') }}</span>
-                                <span>Rp {{ number_format($item->anggaran, 0, ',', '.') }}</span>
-                            </div>
-                            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                                <div class="bg-blue-700 h-full rounded-full" style="width: {{ $p }}%"></div>
-                            </div>
-                        </div>
-                    @empty
-                        <p class="text-xs text-slate-500">Data pendapatan tahun {{ $tahun }} belum tersedia.</p>
-                    @endforelse
-                </div>
+            <p class="mt-1 font-display text-lg font-extrabold text-desa-950 tabular-nums">
+                Rp {{ number_format($realisasi_pendapatan, 0, ',', '.') }}
+            </p>
+            <p class="text-[11px] text-desa-muted tabular-nums">Target Rp {{ number_format($total_pendapatan, 0, ',', '.') }}</p>
+            <div class="mt-2.5 h-2 rounded-full bg-desa-100 overflow-hidden">
+                <div class="desa-meter-fill h-full rounded-full bg-desa-sage" style="width: {{ $persen_p }}%"></div>
             </div>
+        </div>
 
-            {{-- Belanja Bidang --}}
-            <div class="civic-card p-6">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                    <h3 class="text-sm font-bold text-slate-900">Belanja Bidang</h3>
-                    <a href="{{ route('apbdesa.belanja') }}" class="text-xs font-semibold text-blue-700 hover:underline">Rincian</a>
-                </div>
-                <div class="space-y-4">
-                    @forelse($list_belanja as $item)
-                        @php $p = $item->anggaran > 0 ? min(100, round(($item->realisasi / $item->anggaran) * 100)) : 0; @endphp
-                        <div>
-                            <div class="flex justify-between gap-2 text-xs mb-1">
-                                <span class="font-semibold text-slate-800 truncate">{{ $item->kategori }}</span>
-                                <span class="font-bold text-slate-700 tabular-nums shrink-0">{{ $p }}%</span>
-                            </div>
-                            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums mb-1.5">
-                                <span>Rp {{ number_format($item->realisasi, 0, ',', '.') }}</span>
-                                <span>Rp {{ number_format($item->anggaran, 0, ',', '.') }}</span>
-                            </div>
-                            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                                <div class="bg-civic-navy h-full rounded-full" style="width: {{ $p }}%"></div>
-                            </div>
-                        </div>
-                    @empty
-                        <p class="text-xs text-slate-500">Data belanja tahun {{ $tahun }} belum tersedia.</p>
-                    @endforelse
-                </div>
+        <div class="rounded-xl bg-desa-50 border border-desa-100 p-4">
+            <div class="flex items-center justify-between text-xs font-semibold text-desa-muted">
+                <span>Realisasi Belanja</span>
+                <span class="font-extrabold text-desa-800 tabular-nums">{{ str_replace('.', ',', $persen_b) }}%</span>
+            </div>
+            <p class="mt-1 font-display text-lg font-extrabold text-desa-950 tabular-nums">
+                Rp {{ number_format($realisasi_belanja, 0, ',', '.') }}
+            </p>
+            <p class="text-[11px] text-desa-muted tabular-nums">Pagu Rp {{ number_format($total_belanja, 0, ',', '.') }}</p>
+            <div class="mt-2.5 h-2 rounded-full bg-desa-100 overflow-hidden">
+                <div class="desa-meter-fill h-full rounded-full bg-desa-warm" style="width: {{ $persen_b }}%"></div>
             </div>
         </div>
     </div>
-</section>
+
+    {{-- Pendapatan List --}}
+    <div x-show="tab === 'pendapatan'" class="space-y-3.5 flex-1">
+        @forelse($list_pendapatan as $item)
+            @php $p = $item->anggaran > 0 ? min(100, round(($item->realisasi / $item->anggaran) * 100, 1)) : 0; @endphp
+            <div>
+                <div class="flex justify-between gap-2 text-xs font-semibold text-desa-ink">
+                    <span class="truncate">{{ $item->kategori }}</span>
+                    <span class="tabular-nums shrink-0">{{ str_replace('.', ',', $p) }}%</span>
+                </div>
+                <div class="flex justify-between text-[11px] text-desa-muted tabular-nums mt-0.5 mb-1.5">
+                    <span>Realisasi Rp {{ number_format($item->realisasi, 0, ',', '.') }}</span>
+                    <span>Target Rp {{ number_format($item->anggaran, 0, ',', '.') }}</span>
+                </div>
+                <div class="h-2 bg-desa-100 rounded-full overflow-hidden">
+                    <div class="desa-meter-fill h-full bg-desa-700 rounded-full" style="width: {{ $p }}%"></div>
+                </div>
+            </div>
+        @empty
+            <p class="text-xs text-desa-muted">Data pendapatan tahun {{ $tahun }} belum tersedia.</p>
+        @endforelse
+    </div>
+
+    {{-- Belanja List --}}
+    <div x-show="tab === 'belanja'" x-cloak class="space-y-3.5 flex-1">
+        @forelse($list_belanja as $item)
+            @php $p = $item->anggaran > 0 ? min(100, round(($item->realisasi / $item->anggaran) * 100, 1)) : 0; @endphp
+            <div>
+                <div class="flex justify-between gap-2 text-xs font-semibold text-desa-ink">
+                    <span class="truncate">{{ $item->kategori }}</span>
+                    <span class="tabular-nums shrink-0">{{ str_replace('.', ',', $p) }}%</span>
+                </div>
+                <div class="flex justify-between text-[11px] text-desa-muted tabular-nums mt-0.5 mb-1.5">
+                    <span>Realisasi Rp {{ number_format($item->realisasi, 0, ',', '.') }}</span>
+                    <span>Pagu Rp {{ number_format($item->anggaran, 0, ',', '.') }}</span>
+                </div>
+                <div class="h-2 bg-desa-100 rounded-full overflow-hidden">
+                    <div class="desa-meter-fill h-full bg-desa-warm rounded-full" style="width: {{ $p }}%"></div>
+                </div>
+            </div>
+        @empty
+            <p class="text-xs text-desa-muted">Data belanja tahun {{ $tahun }} belum tersedia.</p>
+        @endforelse
+    </div>
+
+    <div class="mt-5 pt-3.5 border-t border-desa-100 flex justify-end">
+        <a href="{{ route('apbdesa.infografis') }}" class="text-xs font-semibold text-desa-700 hover:underline">
+            Lihat Infografis Lengkap &rarr;
+        </a>
+    </div>
+</article>

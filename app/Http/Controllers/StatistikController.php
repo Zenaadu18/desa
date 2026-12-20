@@ -3,96 +3,103 @@
 namespace App\Http\Controllers;
 
 use App\Models\Penduduks;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class StatistikController extends Controller
 {
-    // 1. KEPENDUDUKAN (Gender, Agama, Pendidikan, Etnis) - SUDAH SESUAI
     public function kependudukan()
     {
-        $data['gender'] = Penduduks::select('jenis_kelamin', DB::raw('count(*) as total'))
-                            ->groupBy('jenis_kelamin')->get();
+        $data['totalPenduduk'] = Penduduks::hidup()->count();
+        $data['gender'] = Penduduks::hidup()->select('jenis_kelamin', DB::raw('count(*) as total'))
+            ->groupBy('jenis_kelamin')->get();
 
-        $data['agama'] = Penduduks::select('agama', DB::raw('count(*) as total'))
-                            ->groupBy('agama')->orderBy('total', 'desc')->get();
+        $data['agama'] = Penduduks::hidup()->select('agama', DB::raw('count(*) as total'))
+            ->groupBy('agama')->orderBy('total', 'desc')->get();
 
-        $data['pendidikan'] = Penduduks::select('pendidikan', DB::raw('count(*) as total'))
-                                ->groupBy('pendidikan')->get();
+        $data['pendidikan'] = Penduduks::hidup()->select('pendidikan', DB::raw('count(*) as total'))
+            ->groupBy('pendidikan')->get();
 
-        $data['etnis'] = Penduduks::select('etnis', DB::raw('count(*) as total'))
-                            ->groupBy('etnis')->orderBy('total', 'desc')->get();
+        $data['etnis'] = Penduduks::hidup()->select('etnis', DB::raw('count(*) as total'))
+            ->groupBy('etnis')->orderBy('total', 'desc')->get();
 
         return view('statistik.kependudukan.index', $data);
     }
 
-    // 2. EKONOMI (Pekerjaan & is_miskin) - SUDAH SESUAI
     public function ekonomi()
     {
-        $data['pekerjaan'] = Penduduks::select('pekerjaan', DB::raw('count(*) as total'))
-                                ->groupBy('pekerjaan')->orderBy('total', 'desc')->get();
-        
-        $data['total_jiwa'] = Penduduks::count();
-        $data['total_miskin'] = Penduduks::where('is_miskin', 1)->count();
+        $data['pekerjaan'] = Penduduks::hidup()->select('pekerjaan', DB::raw('count(*) as total'))
+            ->groupBy('pekerjaan')->orderBy('total', 'desc')->get();
+
+        $data['total_jiwa'] = Penduduks::hidup()->count();
+        $data['total_miskin'] = Penduduks::hidup()->where('is_miskin', 1)->count();
 
         return view('statistik.ekonomi.index', $data);
     }
 
-    /** * PERHATIAN: 
-     * Karena tabel Anda tidak memiliki kolom is_stunting, punya_bpjs, pkh, dll, 
-     * maka untuk sementara kita arahkan ke data ekonomi atau tampilkan pesan 'Data Belum Tersedia'.
-     * Atau kita bisa menggunakan is_miskin sebagai indikator sementara.
-     */
-
     public function kesehatan()
     {
-        // Karena kolom spesifik kesehatan tidak ada di tabel penduduks Anda:
-        $data['kesehatan'] = [
-            'Data Stunting' => 'Belum Ada Kolom di DB',
-            'Data BPJS' => 'Belum Ada Kolom di DB',
+        $agg = Penduduks::hidup()->selectRaw("
+            COUNT(*) as total,
+            SUM(CASE WHEN punya_bpjs = 1 THEN 1 ELSE 0 END) as punya_bpjs,
+            SUM(CASE WHEN is_stunting = 1 THEN 1 ELSE 0 END) as stunting,
+            SUM(CASE WHEN is_gizi_buruk = 1 THEN 1 ELSE 0 END) as gizi_buruk
+        ")->first();
+
+        $totalPenduduk = (int) ($agg->total ?? 0);
+        $kesehatan = [
+            'Peserta BPJS Kesehatan' => (int) ($agg->punya_bpjs ?? 0),
+            'Kasus Stunting'         => (int) ($agg->stunting ?? 0),
+            'Kasus Gizi Buruk'       => (int) ($agg->gizi_buruk ?? 0),
         ];
 
-        return view('statistik.kesehatan.index', $data);
+        return view('statistik.kesehatan.index', compact('kesehatan', 'totalPenduduk'));
     }
 
     public function bansos()
     {
-        // Karena kolom spesifik bansos tidak ada di tabel penduduks Anda:
-        $data['bansos'] = [
-            'Penerima Bantuan (Estimasi Miskin)' => Penduduks::where('is_miskin', 1)->count(),
+        $agg = Penduduks::hidup()->selectRaw("
+            COUNT(*) as total,
+            SUM(CASE WHEN penerima_pkh = 1 THEN 1 ELSE 0 END) as pkh,
+            SUM(CASE WHEN penerima_bpnt = 1 THEN 1 ELSE 0 END) as bpnt,
+            SUM(CASE WHEN penerima_blt_dd = 1 THEN 1 ELSE 0 END) as blt_dd,
+            SUM(CASE WHEN is_miskin = 1 THEN 1 ELSE 0 END) as miskin
+        ")->first();
+
+        $totalPenduduk = (int) ($agg->total ?? 0);
+        $bansos = [
+            'Penerima PKH'          => (int) ($agg->pkh ?? 0),
+            'Penerima BPNT'         => (int) ($agg->bpnt ?? 0),
+            'Penerima BLT Dana Desa'=> (int) ($agg->blt_dd ?? 0),
+            'Keluarga Kurang Mampu' => (int) ($agg->miskin ?? 0),
         ];
 
-        return view('statistik.bansos.index', $data);
+        return view('statistik.bansos.index', compact('bansos', 'totalPenduduk'));
     }
 
-    // Method Tambahan untuk mensuplai data ke Beranda
-    public function getSummaryBeranda()
+    public function getSummaryBeranda(): array
     {
-        $total = Penduduks::count();
-        
-        // Hitung Gender (Asumsi kolom 'jenis_kelamin' isinya 'L' dan 'P')
-        $lakiLaki = Penduduks::where('jenis_kelamin', 'L')->count();
-        $perempuan = Penduduks::where('jenis_kelamin', 'P')->count();
+        $agg = Penduduks::hidup()->selectRaw("
+            COUNT(*) as total,
+            SUM(CASE WHEN jenis_kelamin = 'L' THEN 1 ELSE 0 END) as laki_laki,
+            SUM(CASE WHEN jenis_kelamin = 'P' THEN 1 ELSE 0 END) as perempuan,
+            SUM(CASE WHEN pendidikan IS NOT NULL AND pendidikan != 'TIDAK / BELUM SEKOLAH' THEN 1 ELSE 0 END) as sudah_sekolah,
+            SUM(CASE WHEN pekerjaan IS NOT NULL AND pekerjaan != 'BELUM / TIDAK BEKERJA' THEN 1 ELSE 0 END) as sudah_bekerja
+        ")->first();
 
-        // Hitung Persentase Pendidikan (Penduduk yang kolom pendidikannya tidak null/tidak kosong)
-        $sudahSekolah = Penduduks::whereNotNull('pendidikan')
-                        ->where('pendidikan', '!=', 'TIDAK / BELUM SEKOLAH') // Sesuaikan string ini dengan isi DB Anda
-                        ->count();
-        
-        // Hitung Persentase Pekerjaan (Penduduk yang sudah bekerja)
-        $sudahBekerja = Penduduks::whereNotNull('pekerjaan')
-                        ->where('pekerjaan', '!=', 'BELUM / TIDAK BEKERJA') // Sesuaikan string ini dengan isi DB Anda
-                        ->count();
+        $total = (int) ($agg->total ?? 0);
+        $lakiLaki = (int) ($agg->laki_laki ?? 0);
+        $perempuan = (int) ($agg->perempuan ?? 0);
+        $sudahSekolah = (int) ($agg->sudah_sekolah ?? 0);
+        $sudahBekerja = (int) ($agg->sudah_bekerja ?? 0);
 
         return [
-            'total' => $total,
-            'laki_laki' => $lakiLaki,
-            'perempuan' => $perempuan,
-            'persen_pendidikan' => $total > 0 ? round(($sudahSekolah / $total) * 100) : 0,
-            'persen_pekerjaan' => $total > 0 ? round(($sudahBekerja / $total) * 100) : 0,
-            // Data dummy karena tabel belum mendukung tracking bulan ini
-            'kelahiran_bulan_ini' => 0, 
-            'kematian_bulan_ini' => 0,
+            'total'               => $total,
+            'laki_laki'           => $lakiLaki,
+            'perempuan'           => $perempuan,
+            'persen_pendidikan'   => $total > 0 ? round(($sudahSekolah / $total) * 100) : 0,
+            'persen_pekerjaan'    => $total > 0 ? round(($sudahBekerja / $total) * 100) : 0,
+            'kelahiran_bulan_ini' => 0,
+            'kematian_bulan_ini'  => 0,
         ];
     }
 }

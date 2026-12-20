@@ -8,26 +8,26 @@
     <link rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 
-<body class="min-h-full bg-slate-50 flex items-center justify-center p-4 sm:p-6" x-data="{ isLoading: false, showPass: false }">
+<body class="desa-public min-h-full bg-desa-50 flex items-center justify-center p-4 sm:p-6" x-data="{ isLoading: false, showPass: false }">
     <div x-show="isLoading" x-cloak
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs">
-        <div class="bg-white px-6 py-5 rounded-2xl border border-slate-200 shadow-lg flex items-center gap-3">
-            <div class="w-5 h-5 border-2 border-slate-200 border-t-blue-700 rounded-full animate-spin" aria-hidden="true"></div>
-            <p class="text-sm font-semibold text-slate-800">Memverifikasi akun...</p>
+        class="fixed inset-0 z-50 flex items-center justify-center bg-desa-950/65 backdrop-blur-xs">
+        <div class="bg-white px-6 py-5 rounded-2xl border border-desa-line shadow-lg flex items-center gap-3">
+            <div class="w-5 h-5 border-2 border-desa-100 border-t-desa-700 rounded-full animate-spin" aria-hidden="true"></div>
+            <p class="text-sm font-semibold text-desa-950">Memverifikasi akun...</p>
         </div>
     </div>
 
     <main class="w-full max-w-md">
-        <div class="text-center mb-8">
+        <div class="text-center mb-7">
             <img src="{{ asset('img/logo/logo.png') }}" width="56" height="64" class="h-14 w-auto mx-auto mb-3" alt="Logo Desa Camplong II">
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Portal Layanan Desa</h1>
-            <p class="text-sm text-slate-600 mt-1">Desa Camplong II, Kecamatan Fatuleu</p>
+            <h1 class="font-display text-2xl font-extrabold text-desa-950 tracking-tight">Portal Layanan Desa</h1>
+            <p class="text-sm text-desa-muted mt-1">Desa Camplong II, Kecamatan Fatuleu</p>
         </div>
 
         <div class="civic-card p-6 sm:p-8">

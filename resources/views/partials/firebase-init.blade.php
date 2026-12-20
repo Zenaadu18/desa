@@ -2,65 +2,93 @@
 <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-messaging-compat.js"></script>
 <script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyDAMUGg-o72j-egvDYd7Oyrqp3nHuAKyQI",
-        authDomain: "web-desa-2.firebaseapp.com",
-        projectId: "web-desa-2",
-        storageBucket: "web-desa-2.firebasestorage.app",
-        messagingSenderId: "657616649021",
-        appId: "1:657616649021:web:8e482d65d1a8e6fde2e354",
-        measurementId: "G-3SYY9V1RKY"
-    };
+    (function () {
+        if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+            return;
+        }
 
-    firebase.initializeApp(firebaseConfig);
-    const messaging = firebase.messaging();
+        const firebaseConfig = {
+            apiKey: "AIzaSyDAMUGg-o72j-egvDYd7Oyrqp3nHuAKyQI",
+            authDomain: "web-desa-2.firebaseapp.com",
+            projectId: "web-desa-2",
+            storageBucket: "web-desa-2.firebasestorage.app",
+            messagingSenderId: "657616649021",
+            appId: "1:657616649021:web:8e482d65d1a8e6fde2e354",
+            measurementId: "G-3SYY9V1RKY"
+        };
 
-    function initFirebaseMessaging() {
-        Notification.requestPermission().then((permission) => {
-            if (permission === 'granted') {
-                console.log('Notification permission granted.');
-                
-                // PENTING: Ganti 'YOUR_VAPID_KEY_HERE' dengan VAPID Key dari Firebase Console -> Project Settings -> Cloud Messaging -> Web Configuration
-                messaging.getToken({ vapidKey: 'BFpwFu42pMkQ0K0PcXAVvvp6-llb5waQ33fuTr2yuVZt_IIdF0wKoHrcbR3Pw8nAlaAkdZNvLDgnJyF8qSNYx7Y' }).then((currentToken) => {
-                    if (currentToken) {
-                        saveTokenToServer(currentToken);
-                    } else {
-                        console.log('No registration token available. Request permission to generate one.');
-                    }
-                }).catch((err) => {
-                    console.log('An error occurred while retrieving token. ', err);
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const messaging = firebase.messaging();
+        const vapidKey = 'BFpwFu42pMkQ0K0PcXAVvvp6-llb5waQ33fuTr2yuVZt_IIdF0wKoHrcbR3Pw8nAlaAkdZNvLDgnJyF8qSNYx7Y';
+        const tokenStorageKey = 'fcm_token_user_{{ Auth::id() }}';
+        let swRegistration = null;
+
+        async function initFirebaseMessaging() {
+            try {
+                swRegistration = await navigator.serviceWorker.register('{{ asset('firebase-messaging-sw.js') }}');
+                const permission = await Notification.requestPermission();
+                if (permission !== 'granted') {
+                    return;
+                }
+
+                const currentToken = await messaging.getToken({
+                    vapidKey: vapidKey,
+                    serviceWorkerRegistration: swRegistration,
                 });
-            } else {
-                console.log('Unable to get permission to notify.');
+
+                if (currentToken && localStorage.getItem(tokenStorageKey) !== currentToken) {
+                    await saveTokenToServer(currentToken);
+                }
+            } catch (err) {
+                console.warn('Firebase messaging init skipped:', err?.message || err);
+            }
+        }
+
+        async function saveTokenToServer(token) {
+            try {
+                const response = await fetch('{{ route('save-token') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ token: token })
+                });
+
+                if (response.ok) {
+                    localStorage.setItem(tokenStorageKey, token);
+                }
+            } catch (err) {
+                console.error('Error saving FCM token to server', err);
+            }
+        }
+
+        messaging.onMessage((payload) => {
+            const title = payload.notification?.title || payload.data?.title || 'Pemberitahuan Baru';
+            const body = payload.notification?.body || payload.data?.message || 'Anda memiliki pemberitahuan baru.';
+            const targetUrl = payload.data?.url || '/';
+            const options = {
+                body: body,
+                icon: '{{ asset('img/logo/logo.png') }}',
+                data: { url: targetUrl }
+            };
+
+            if (swRegistration && typeof swRegistration.showNotification === 'function') {
+                swRegistration.showNotification(title, options);
+            } else if (Notification.permission === 'granted') {
+                const notif = new Notification(title, options);
+                notif.onclick = () => {
+                    window.focus();
+                    window.location.href = targetUrl;
+                };
             }
         });
-    }
 
-    function saveTokenToServer(token) {
-        fetch('/save-token', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({ token: token })
-        }).then(response => {
-            console.log('Token saved on server');
-        }).catch(err => {
-            console.error('Error saving token to server', err);
-        });
-    }
-
-    messaging.onMessage((payload) => {
-        console.log('Message received. ', payload);
-        const title = payload.notification?.title || 'Pemberitahuan Baru';
-        const options = {
-            body: payload.notification?.body || 'Anda memiliki pesan baru.',
-            icon: '/img/logo/logo.png'
-        };
-        new Notification(title, options);
-    });
-
-    initFirebaseMessaging();
+        initFirebaseMessaging();
+    })();
 </script>
 @endauth

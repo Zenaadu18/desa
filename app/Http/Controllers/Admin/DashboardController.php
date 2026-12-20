@@ -5,23 +5,21 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Berita;
 use App\Models\Galeri;
+use App\Models\Pengaduan;
+use App\Models\Pengajuan;
 
 class DashboardController extends Controller
 {
-    // File: app/Http/Controllers/Admin/DashboardController.php
-
-public function index()
-{
-    $totalBerita = Berita::count();
-    $totalGaleri = Galeri::count();
-    $beritaTerbaru = Berita::latest()->take(5)->get();
-
-    // Panggil isinya, jangan bingkainya!
-    return view('admin.dashboard', [
-        'totalBerita'   => \App\Models\Berita::count(),
-        'totalGaleri'   => \App\Models\Galeri::count(),
-        'beritaHariIni' => \App\Models\Berita::whereDate('created_at', today())->count(),
-        'recentBeritas' => \App\Models\Berita::latest()->take(5)->get(),
-    ]);
-}
+    public function index()
+    {
+        return view('admin.dashboard', [
+            'totalBerita'       => Berita::count(),
+            'totalGaleri'       => Galeri::count(),
+            'beritaHariIni'     => Berita::whereDate('created_at', today())->count(),
+            'pengajuanPending'  => Pengajuan::where('status', 'pending')->count(),
+            'pengajuanDiproses' => Pengajuan::where('status', 'diproses')->count(),
+            'pengaduanBaru'     => Pengaduan::where('status', 'pending')->count(),
+            'recentBeritas'     => Berita::latest()->take(5)->get(),
+        ]);
+    }
 }

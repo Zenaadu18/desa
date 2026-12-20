@@ -17,8 +17,8 @@ class FirebaseChannel
 
     public function send($notifiable, Notification $notification)
     {
-        if (!isset($notifiable->fcm_token)) {
-            return; // No FCM token
+        if (empty($notifiable->fcm_token)) {
+            return;
         }
 
         // We assume the notification has a toFirebase method, or we use toArray
@@ -28,11 +28,16 @@ class FirebaseChannel
             $data = $notification->toArray($notifiable);
         }
 
-        $title = $data['title'] ?? 'Pemberitahuan Baru';
-        $body = $data['message'] ?? 'Anda memiliki pemberitahuan baru.';
-        
-        unset($data['title']); // remove duplicate data if any
+        $title = (string) ($data['title'] ?? 'Pemberitahuan Baru');
+        $body = (string) ($data['message'] ?? 'Anda memiliki pemberitahuan baru.');
 
-        $this->firebase->sendPushNotification($notifiable->fcm_token, $title, $body, $data);
+        unset($data['title']);
+
+        $result = $this->firebase->sendPushNotification((string) $notifiable->fcm_token, $title, $body, $data);
+
+        if ($result === 'unregistered' && method_exists($notifiable, 'saveQuietly')) {
+            $notifiable->fcm_token = null;
+            $notifiable->saveQuietly();
+        }
     }
 }

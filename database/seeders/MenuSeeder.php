@@ -10,9 +10,9 @@ class MenuSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        Menu::truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        if (Menu::count() > 0) {
+            return;
+        }
 
         // 1. BERANDA (L1: Tanpa Icon)
         Menu::create(['name' => 'Beranda', 'url' => '/', 'icon' => null, 'order' => 1]);

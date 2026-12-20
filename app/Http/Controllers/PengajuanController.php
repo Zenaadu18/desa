@@ -2,89 +2,117 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
+use App\Enums\StatusPengajuan;
+use App\Http\Requests\StorePengajuanRequest;
 use App\Models\LampiranPengajuan;
 use App\Models\Layanan;
 use App\Models\Pengajuan;
+use App\Services\PengajuanService;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Notification;
-use App\Notifications\NewPengajuanNotification;
-use App\Http\Requests\StorePengajuanRequest;
-use App\Services\PengajuanService;
 
 class PengajuanController extends Controller
 {
-    // Menampilkan daftar riwayat pengajuan milik si warga tersebut
     public function index()
-{
-    $riwayat = Pengajuan::where('user_id', Auth::id())
-                ->with('layanan')
-                ->latest()
-                ->get();
-    
-    // Sesuaikan path view jika folder Anda adalah resources/views/layanan/index.blade.php
-    return view('layanan.index', compact('riwayat'));
-}
-
-    // Menampilkan form pilih layanan dan isi data
-    public function create($slug)
-{
-    // Cari data layanan berdasarkan slug (skck, sku, akta, dll)
-    $layanan = Layanan::where('slug', $slug)->firstOrFail();
-
-    // Arahkan ke file blade yang sudah Anda punya (misal: resources/views/layanan/skck.blade.php)
-    return view('layanan.' . $slug, compact('layanan'));
-}
-
-public function pilihLayanan()
     {
-        // Mengambil semua data layanan dari database
-        $layanans = Layanan::all(); 
+        $riwayat = Pengajuan::where('user_id', Auth::id())
+            ->with('layanan')
+            ->latest()
+            ->paginate(10);
 
-        // Mengarahkan ke file resources/views/layanan/daftar.blade.php
+        return view('layanan.index', compact('riwayat'));
+    }
+
+    public function create($slug)
+    {
+        $layanan = Layanan::where('slug', $slug)->firstOrFail();
+        $viewName = 'layanan.' . $slug;
+
+        if (!view()->exists($viewName)) {
+            $viewName = 'layanan.generic';
+        }
+
+        return view($viewName, compact('layanan'));
+    }
+
+    public function pilihLayanan()
+    {
+        $layanans = Layanan::orderBy('nama_layanan')->get();
         return view('layanan.daftar', compact('layanans'));
     }
 
-    // Menyimpan pengajuan warga (Logic 3 Tabel)
-    // Menyimpan pengajuan warga
-public function store(StorePengajuanRequest $request, PengajuanService $service)
-{
-    // Validasi sudah ditangani oleh StorePengajuanRequest
-    // Data utama pengajuan
-    $pengajuanData = $request->only(['layanan_id', 'no_hp']);
-    
-    // Data isi form (tanpa token, tanda_tangan, dll)
-    $isiForm = $request->except(['_token', 'layanan_id', 'lampiran_file', 'tanda_tangan', 'no_hp']);
-    
-    // File
-    $tandaTangan = $request->tanda_tangan;
-    $lampiranFiles = $request->file('lampiran_file');
+    public function store(StorePengajuanRequest $request, PengajuanService $service)
+    {
+        $pengajuanData = $request->only(['layanan_id', 'no_hp']);
+        $isiForm = $request->except(['_token', 'layanan_id', 'lampiran_file', 'tanda_tangan', 'no_hp']);
+        $tandaTangan = $request->tanda_tangan;
+        $lampiranFiles = $request->file('lampiran_file');
 
-    try {
-        $service->submitPengajuan($pengajuanData, $isiForm, $tandaTangan, $lampiranFiles);
-        return redirect()->route('pengajuan.index')->with('success', 'Permohonan berhasil dikirim!');
-    } catch (\Exception $e) {
-        return redirect()->back()->withInput()->with('error', $e->getMessage());
+        try {
+            $service->submitPengajuan($pengajuanData, $isiForm, $tandaTangan, $lampiranFiles);
+            return redirect()->route('pengajuan.index')->with('success', 'Permohonan berhasil dikirim!');
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
+        }
     }
-}
 
-public function show($id)
-{
-    // Ambil data pengajuan beserta relasinya
-    $pengajuan = Pengajuan::with(['layanan', 'detail', 'lampiran'])
-                ->where('user_id', Auth::id())
-                ->findOrFail($id);
+    public function show($id)
+    {
+        $pengajuan = Pengajuan::with(['layanan', 'detail', 'lampiran'])
+            ->where('user_id', Auth::id())
+            ->findOrFail($id);
 
-    // Decode data JSON dari detail agar bisa dibaca di Blade sebagai array
-    $dataForm = json_decode($pengajuan->detail->data_form, true);
+        $rawDetail = $pengajuan->detail?->data_form;
+        $dataForm = is_array($rawDetail)
+            ? $rawDetail
+            : (is_string($rawDetail) ? (json_decode($rawDetail, true) ?? []) : []);
 
-    return view('layanan.show', compact('pengajuan', 'dataForm'));
-}
+        return view('layanan.show', compact('pengajuan', 'dataForm'));
+    }
 
+    public function downloadSurat($id)
+    {
+        $pengajuan = Pengajuan::with(['user', 'layanan', 'detail'])
+            ->where('user_id', Auth::id())
+            ->findOrFail($id);
 
+        $statusValue = $pengajuan->status instanceof StatusPengajuan
+            ? $pengajuan->status->value
+            : (string) $pengajuan->status;
 
+        abort_unless($statusValue === StatusPengajuan::SELESAI->value, 403, 'Surat hanya dapat diunduh setelah berstatus selesai.');
+
+        $rawDetail = $pengajuan->detail?->data_form;
+        $dataForm = is_array($rawDetail)
+            ? $rawDetail
+            : (is_string($rawDetail) ? (json_decode($rawDetail, true) ?? []) : []);
+
+        $pdf = Pdf::loadView('admin.pengajuan.cetak_pdf', compact('pengajuan', 'dataForm'));
+        $pdf->setPaper('a4', 'portrait');
+
+        $safeCode = Str::slug($pengajuan->kode_tracking ?: ('surat-' . $pengajuan->id));
+
+        return $pdf->download('surat_' . $safeCode . '.pdf');
+    }
+
+    public function previewLampiran($id)
+    {
+        $lampiran = LampiranPengajuan::with('pengajuan')->findOrFail($id);
+        $user = Auth::user();
+
+        $isAdmin = $user && in_array($user->role, ['admin', 'super_admin'], true);
+        $isOwner = $user && $lampiran->pengajuan && (int) $lampiran->pengajuan->user_id === (int) $user->id;
+
+        abort_unless($isAdmin || $isOwner, 403);
+
+        foreach (['local', 'public'] as $disk) {
+            if ($lampiran->path_file && Storage::disk($disk)->exists($lampiran->path_file)) {
+                return response()->file(Storage::disk($disk)->path($lampiran->path_file));
+            }
+        }
+
+        abort(404, 'Berkas lampiran tidak ditemukan.');
+    }
 }

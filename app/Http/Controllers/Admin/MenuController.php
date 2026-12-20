@@ -44,8 +44,9 @@ class MenuController extends Controller
         }
 
         Menu::create($data);
+        Cache::forget('public_menus_tree');
+        Cache::forget('navbar_menus');
 
-        // Opsional: Langsung hapus cache atau tunggu tombol Deploy
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil ditambahkan ke Draft!');
     }
 
@@ -79,7 +80,7 @@ class MenuController extends Controller
 
         $menu->update($data);
 
-        // Hapus cache agar perubahan langsung terasa
+        Cache::forget('public_menus_tree');
         Cache::forget('navbar_menus');
 
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil diperbarui!');
@@ -93,7 +94,7 @@ class MenuController extends Controller
         $menu->children()->delete(); 
         $menu->delete();
 
-        // Bersihkan cache setelah hapus
+        Cache::forget('public_menus_tree');
         Cache::forget('navbar_menus');
 
         return back()->with('success', 'Menu berhasil dihapus.');
@@ -101,7 +102,7 @@ class MenuController extends Controller
 
     public function deploy()
     {
-        // Fungsi "Sakti" untuk sinkronisasi cache
+        Cache::forget('public_menus_tree');
         Cache::forget('navbar_menus');
         Artisan::call('view:clear');
 

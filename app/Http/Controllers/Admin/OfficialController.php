@@ -3,83 +3,76 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Official; // Pastikan Model Anda bernama Official
+use App\Models\Official;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class OfficialController extends Controller
 {
-    // Tampilkan Daftar Perangkat Desa
     public function index()
     {
-        $officials = Official::orderBy('order', 'asc')->get();
+        $officials = Official::orderBy('order', 'asc')->paginate(15);
         return view('admin.pemerintah.index', compact('officials'));
     }
 
-    // Form Tambah Baru
     public function create()
     {
         return view('admin.pemerintah.create');
     }
 
-    // Simpan Data Baru
-   public function store(Request $request)
-{
-    $request->validate([
-        'name' => 'required|string|max:255',
-        'position' => 'required|string',
-        'category' => 'required|string',
-        'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-        'order' => 'required|integer',
-        // Tambahkan validasi profile & task_function jika ingin diisi dari form
-        'profile' => 'nullable|string',
-        'task_function' => 'nullable|string',
-    ]);
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name'          => 'required|string|max:255',
+            'position'      => 'required|string|max:255',
+            'category'      => 'required|string|max:100',
+            'photo'         => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'order'         => 'required|integer|min:0',
+            'profile'       => 'nullable|string',
+            'task_function' => 'nullable|string',
+        ]);
 
-    $data = $request->all();
-    $data['is_active'] = $request->has('is_active');
+        $data = collect($validated)->except('photo')->toArray();
+        $data['is_active'] = $request->has('is_active');
+        $data['profile'] = $request->input('profile') ?: '-';
+        $data['task_function'] = $request->input('task_function') ?: 'Melaksanakan tugas sesuai jabatan.';
 
-    // SOLUSI: Berikan nilai default jika form tidak mengirimkan data profile/task
-    // Agar database tidak error 1364 (Field doesn't have a default value)
-    $data['profile'] = $request->input('profile', '-'); 
-    $data['task_function'] = $request->input('task_function', 'Melaksanakan tugas sesuai jabatan.');
+        if ($request->hasFile('photo')) {
+            $data['photo'] = $request->file('photo')->store('officials', 'public');
+        }
 
-    // Handle Upload Foto
-    if ($request->hasFile('photo')) {
-        $data['photo'] = $request->file('photo')->store('officials', 'public');
+        Official::create($data);
+
+        return redirect()->route('admin.pemerintah.index')->with('success', 'Perangkat desa berhasil ditambahkan.');
     }
 
-    Official::create($data);
-
-    return redirect()->route('admin.pemerintah.index')->with('success', 'Perangkat desa berhasil ditambahkan.');
-}
-
-    // Form Edit
     public function edit($id)
     {
         $official = Official::findOrFail($id);
         return view('admin.pemerintah.edit', compact('official'));
     }
 
-    // Update Data
     public function update(Request $request, $id)
     {
         $official = Official::findOrFail($id);
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'position' => 'required|string',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        $validated = $request->validate([
+            'name'          => 'required|string|max:255',
+            'position'      => 'required|string|max:255',
+            'category'      => 'sometimes|required|string|max:100',
+            'order'         => 'sometimes|required|integer|min:0',
+            'profile'       => 'nullable|string',
+            'task_function' => 'nullable|string',
+            'photo'         => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        $data = $request->all();
+        $data = collect($validated)->except('photo')->toArray();
         $data['is_active'] = $request->has('is_active');
 
-        // Handle Update Foto
         if ($request->hasFile('photo')) {
-            // Hapus foto lama jika ada
-            if ($official->photo) {
-                Storage::disk('public')->delete($official->photo);
+            $rawPhoto = $official->getRawOriginal('photo');
+            if ($rawPhoto && Storage::disk('public')->exists($rawPhoto)) {
+                Storage::disk('public')->delete($rawPhoto);
             }
             $data['photo'] = $request->file('photo')->store('officials', 'public');
         }
@@ -89,15 +82,15 @@ class OfficialController extends Controller
         return redirect()->route('admin.pemerintah.index')->with('success', 'Data berhasil diperbarui.');
     }
 
-    // Hapus Data
     public function destroy($id)
     {
         $official = Official::findOrFail($id);
-        
-        if ($official->photo) {
-            Storage::disk('public')->delete($official->photo);
+
+        $rawPhoto = $official->getRawOriginal('photo');
+        if ($rawPhoto && Storage::disk('public')->exists($rawPhoto)) {
+            Storage::disk('public')->delete($rawPhoto);
         }
-        
+
         $official->delete();
 
         return redirect()->route('admin.pemerintah.index')->with('success', 'Data berhasil dihapus.');

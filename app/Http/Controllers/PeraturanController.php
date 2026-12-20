@@ -2,23 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Peraturan; // Import Model
+use App\Models\Peraturan;
 use Illuminate\Http\Request;
 
 class PeraturanController extends Controller
 {
     public function index(Request $request)
     {
-        // Mengambil data dari database, bukan dummy lagi
         $query = Peraturan::query();
 
-        // Fitur Search sederhana untuk user
-        if ($request->has('search')) {
-            $query->where('judul', 'like', '%' . $request->search . '%')
-                  ->orWhere('nomor', 'like', '%' . $request->search . '%');
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('judul', 'like', '%' . $search . '%')
+                  ->orWhere('nomor', 'like', '%' . $search . '%');
+            });
         }
 
-        $peraturan = $query->latest()->paginate(10); // Pakai pagination agar rapi
+        $peraturan = $query->latest()->paginate(10)->withQueryString();
 
         return view('peraturan.index', compact('peraturan'));
     }

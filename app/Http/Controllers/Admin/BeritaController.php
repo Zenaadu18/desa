@@ -3,53 +3,46 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Berita; 
-use Illuminate\Http\Request; 
-use Illuminate\Support\Str; 
-use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Berita;
 use App\Services\ImageService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class BeritaController extends Controller
 {
-    /**
-     * Tampilan daftar berita di Dashboard Admin
-     */
     public function index(): View
     {
         $beritas = Berita::latest()->paginate(10);
         return view('admin.berita.index', compact('beritas'));
     }
 
-    /**
-     * Form tambah berita
-     */
     public function create(): View
     {
         return view('admin.berita.create');
     }
 
-    /**
-     * Simpan berita baru ke Database
-     */
     public function store(Request $request)
     {
         $request->validate([
             'judul'             => 'required|max:255',
             'konten'            => 'required',
-            'kategori'          => 'required', 
-            'keterangan_gambar' => 'required', 
-            'gambar'            => 'required|image|mimes:jpeg,png,jpg|max:2048'
+            'kategori'          => 'required',
+            'keterangan_gambar' => 'required',
+            'gambar'            => 'required|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         Berita::create([
             'judul'             => $request->judul,
-            'slug'              => Str::slug($request->judul),
+            'slug'              => $this->makeUniqueSlug($request->judul),
             'konten'            => $request->konten,
-            'kategori'          => $request->kategori, 
+            'kategori'          => $request->kategori,
             'keterangan_gambar' => $request->keterangan_gambar,
             'gambar'            => ImageService::uploadAndOptimize($request->file('gambar'), 'berita'),
         ]);
+
+        Cache::forget('beranda_data');
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil diterbitkan!');
     }
@@ -60,9 +53,6 @@ class BeritaController extends Controller
         return view('admin.berita.edit', compact('berita'));
     }
 
-    /**
-     * Update berita yang sudah ada
-     */
     public function update(Request $request, $id)
     {
         $berita = Berita::findOrFail($id);
@@ -72,7 +62,7 @@ class BeritaController extends Controller
             'konten'            => 'required',
             'kategori'          => 'required',
             'keterangan_gambar' => 'required',
-            'gambar'            => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
+            'gambar'            => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         $namaGambar = $berita->gambar;
@@ -83,12 +73,14 @@ class BeritaController extends Controller
 
         $berita->update([
             'judul'             => $request->judul,
-            'slug'              => Str::slug($request->judul),
+            'slug'              => $this->makeUniqueSlug($request->judul, $berita->id),
             'kategori'          => $request->kategori,
             'konten'            => $request->konten,
             'keterangan_gambar' => $request->keterangan_gambar,
             'gambar'            => $namaGambar,
         ]);
+
+        Cache::forget('beranda_data');
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil diperbarui!');
     }
@@ -99,6 +91,21 @@ class BeritaController extends Controller
         ImageService::delete($berita->gambar);
         $berita->delete();
 
+        Cache::forget('beranda_data');
+
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil dihapus!');
+    }
+
+    private function makeUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'berita';
+        $slug = $base;
+        $counter = 2;
+
+        while (Berita::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base . '-' . $counter++;
+        }
+
+        return $slug;
     }
 }

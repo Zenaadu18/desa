@@ -83,7 +83,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 @forelse($pengajuan->lampiran as $file)
                     <button type="button" x-data
-                        @click="$dispatch('open-preview-modal', { title: {{ Js::from($file->judul_file) }}, url: {{ Js::from(asset('storage/' . $file->path_file)) }} })"
+                        @click="$dispatch('open-preview-modal', { title: {{ Js::from($file->judul_file) }}, url: {{ Js::from($file->file_url) }} })"
                         class="flex w-full text-left items-center gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-600/50 hover:bg-white transition-colors">
                         <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
                             <i class="fas fa-file-alt" aria-hidden="true"></i>
@@ -99,11 +99,18 @@
             </div>
         </div>
 
-        <div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <a href="{{ route('pengajuan.index') }}" class="civic-btn-secondary">
                 <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
                 <span>Kembali ke Riwayat</span>
             </a>
+
+            @if(($statusValue ?? '') === 'selesai')
+                <a href="{{ route('pengajuan.cetak_pdf', $pengajuan->id) }}" class="civic-btn-primary">
+                    <i class="fas fa-file-pdf text-xs" aria-hidden="true"></i>
+                    <span>Unduh Surat (PDF)</span>
+                </a>
+            @endif
         </div>
     </div>
 </div>

@@ -1,182 +1,95 @@
-<section id="info-widget" class="py-10 lg:py-12 cv-auto" x-data="infoWidget()" x-init="init()">
-    <div class="civic-container">
-        <x-section-header
-            eyebrow="Informasi Lingkungan & Agenda"
-            title="Cuaca, Gempa BMKG & Agenda Desa"
-            subtitle="Pembaruan prakiraan cuaca dan aktivitas kegempaan bersumber dari layanan terbuka BMKG."
-        />
+<article id="info-widget" data-reveal="up" style="--reveal-delay: 120ms" class="lg:col-span-2 civic-card p-6" x-data="infoWidget()" x-init="init()">
+    <div class="flex items-center justify-between gap-3 border-b border-desa-100 pb-4 mb-5">
+        <h3 class="font-display text-base font-bold text-desa-950 flex items-center gap-2">
+            <i class="fas fa-cloud-sun text-desa-700" aria-hidden="true"></i>
+            <span>Cuaca &amp; Gempa BMKG</span>
+        </h3>
+        <button type="button" @click="fetchGempa(); fetchCuaca()" aria-label="Segarkan data cuaca dan gempa BMKG"
+            class="w-9 h-9 rounded-full text-desa-800 hover:bg-desa-100 flex items-center justify-center transition-colors">
+            <i class="fas fa-rotate-right text-xs" aria-hidden="true"></i>
+        </button>
+    </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {{-- 1. Kartu Gempa BMKG --}}
-            <div class="civic-card overflow-hidden flex flex-col">
-                <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-                    <h3 class="text-xs font-bold flex items-center gap-2">
-                        <i class="fas fa-wave-square text-rose-400" aria-hidden="true"></i>
-                        <span>Gempa Terkini (BMKG)</span>
-                    </h3>
-                    <span class="text-[11px] text-slate-300 tabular-nums" x-text="gempa ? gempa.Jam : ''"></span>
-                </div>
-
-                <div class="p-5 flex-1">
-                    <template x-if="loadingGempa">
-                        <div class="space-y-3" aria-live="polite">
-                            <div class="h-14 rounded-xl bg-slate-100"></div>
-                            <div class="h-4 w-3/4 rounded bg-slate-100"></div>
-                            <div class="h-4 w-1/2 rounded bg-slate-100"></div>
-                        </div>
-                    </template>
-
-                    <template x-if="!loadingGempa && errorGempa">
-                        <div class="text-center py-6 space-y-3">
-                            <p class="text-xs font-medium text-slate-600">Gagal memuat data gempa BMKG.</p>
-                            <button type="button" @click="fetchGempa()" class="civic-btn-secondary text-xs py-1.5 px-3">
-                                Muat Ulang
-                            </button>
-                        </div>
-                    </template>
-
-                    <template x-if="!loadingGempa && !errorGempa && gempa">
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between rounded-xl bg-rose-50 border border-rose-200/70 p-3.5">
-                                <div class="flex items-baseline gap-1">
-                                    <span class="text-2xl font-bold text-rose-700 tabular-nums" x-text="gempa.Magnitude"></span>
-                                    <span class="text-xs font-semibold text-rose-600">SR</span>
-                                </div>
-                                <div class="text-right">
-                                    <p class="text-[11px] text-slate-500">Kedalaman</p>
-                                    <p class="text-sm font-bold text-slate-900 tabular-nums" x-text="gempa.Kedalaman"></p>
-                                </div>
-                            </div>
-
-                            <div class="space-y-2 text-xs">
-                                <p class="font-semibold text-slate-800 flex items-start gap-2">
-                                    <i class="fas fa-map-marker-alt text-rose-600 mt-0.5 shrink-0" aria-hidden="true"></i>
-                                    <span x-text="gempa.Wilayah"></span>
-                                </p>
-                                <p class="text-slate-600 bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-2" x-text="gempa.Potensi"></p>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-
-                <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex items-center justify-between">
-                    <span x-text="gempa ? gempa.Tanggal : 'Sumber: BMKG'"></span>
-                    <a href="https://www.bmkg.go.id" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-700 hover:underline">
-                        BMKG
-                    </a>
-                </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {{-- Kartu Cuaca --}}
+        <div class="rounded-xl bg-desa-50 border border-desa-100 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-2">
+                <span class="font-display text-[11px] font-bold uppercase tracking-wider text-desa-800"
+                    x-text="namaLokasi ? 'Cuaca ' + namaLokasi : 'Prakiraan Cuaca'"></span>
+                <span class="text-[11px] text-desa-muted">BMKG</span>
             </div>
 
-            {{-- 2. Kartu Cuaca BMKG --}}
-            <div class="civic-card overflow-hidden flex flex-col">
-                <div class="px-5 py-3.5 bg-civic-navy text-white flex items-center justify-between">
-                    <h3 class="text-xs font-bold flex items-center gap-2">
-                        <i class="fas fa-cloud-sun text-amber-400" aria-hidden="true"></i>
-                        <span x-text="namaLokasi ? 'Cuaca ' + namaLokasi : 'Prakiraan Cuaca'"></span>
-                    </h3>
-                    <button type="button" @click="fetchCuaca()" aria-label="Segarkan data cuaca"
-                        class="text-slate-300 hover:text-white transition-colors">
-                        <i class="fas fa-rotate-right text-xs" aria-hidden="true"></i>
-                    </button>
+            <template x-if="loadingCuaca">
+                <div class="space-y-2.5" aria-live="polite">
+                    <div class="h-10 rounded-lg bg-desa-100"></div>
+                    <div class="h-4 w-2/3 rounded bg-desa-100"></div>
                 </div>
+            </template>
 
-                <div class="p-5 flex-1">
-                    <template x-if="loadingCuaca">
-                        <div class="space-y-3" aria-live="polite">
-                            <div class="h-14 rounded-xl bg-slate-100"></div>
-                            <div class="grid grid-cols-4 gap-2">
-                                <div class="h-16 rounded-lg bg-slate-100"></div>
-                                <div class="h-16 rounded-lg bg-slate-100"></div>
-                                <div class="h-16 rounded-lg bg-slate-100"></div>
-                                <div class="h-16 rounded-lg bg-slate-100"></div>
-                            </div>
-                        </div>
-                    </template>
-
-                    <template x-if="!loadingCuaca && errorCuaca">
-                        <div class="text-center py-6 space-y-3">
-                            <p class="text-xs font-medium text-slate-600">Prakiraan cuaca tidak dapat dimuat saat ini.</p>
-                            <button type="button" @click="fetchCuaca()" class="civic-btn-secondary text-xs py-1.5 px-3">
-                                Coba Lagi
-                            </button>
-                        </div>
-                    </template>
-
-                    <template x-if="!loadingCuaca && !errorCuaca && cuaca">
-                        <div class="space-y-5">
-                            <div class="flex items-center justify-between gap-4">
-                                <div class="flex items-center gap-3">
-                                    <img :src="cuaca.image" width="48" height="48" loading="lazy" decoding="async"
-                                        class="w-12 h-12 shrink-0" :alt="cuaca.weather_desc">
-                                    <div>
-                                        <p class="text-3xl font-bold text-slate-900 tabular-nums">
-                                            <span x-text="cuaca.t"></span><span class="text-base text-slate-500">°C</span>
-                                        </p>
-                                        <p class="text-xs font-medium text-slate-600" x-text="cuaca.weather_desc"></p>
-                                    </div>
-                                </div>
-                                <div class="text-right text-xs text-slate-600 border-l border-slate-200 pl-4 space-y-1 tabular-nums">
-                                    <p><i class="fas fa-droplet text-blue-600 mr-1" aria-hidden="true"></i> <span x-text="cuaca.hu + '%'"></span></p>
-                                    <p><i class="fas fa-wind text-slate-400 mr-1" aria-hidden="true"></i> <span x-text="cuaca.ws + ' km/j'"></span></p>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-4 gap-2 pt-4 border-t border-slate-100">
-                                <template x-for="item in cuaca_list" :key="item.local_datetime">
-                                    <div class="text-center rounded-lg bg-slate-50 py-2 px-1">
-                                        <p class="text-[11px] font-medium text-slate-500 tabular-nums"
-                                            x-text="String(new Date(item.local_datetime).getHours()).padStart(2, '0') + ':00'"></p>
-                                        <img :src="item.image" width="24" height="24" loading="lazy" decoding="async"
-                                            class="w-6 h-6 mx-auto my-1" :alt="item.weather_desc || 'Ikon cuaca'">
-                                        <p class="text-xs font-bold text-slate-800 tabular-nums" x-text="item.t + '°'"></p>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
-                    </template>
+            <template x-if="!loadingCuaca && errorCuaca">
+                <div class="py-2 flex items-center justify-between gap-3">
+                    <p class="text-xs text-desa-muted">Prakiraan cuaca tidak dapat dimuat saat ini.</p>
+                    <button type="button" @click="fetchCuaca()" class="civic-btn-secondary text-xs py-1.5 px-3 shrink-0">Coba Lagi</button>
                 </div>
+            </template>
 
-                <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500">
-                    Prakiraan per jam wilayah Camplong II
+            <template x-if="!loadingCuaca && !errorCuaca && cuaca">
+                <div class="flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <img :src="cuaca.image" width="44" height="44" loading="lazy" decoding="async"
+                            class="w-11 h-11 shrink-0" :alt="cuaca.weather_desc">
+                        <div>
+                            <p class="font-display text-2xl sm:text-3xl font-extrabold text-desa-950 tabular-nums">
+                                <span x-text="cuaca.t"></span><span class="text-base text-desa-muted">&deg;C</span>
+                            </p>
+                            <p class="text-xs font-semibold text-desa-700" x-text="cuaca.weather_desc"></p>
+                        </div>
+                    </div>
+                    <div class="text-right text-xs text-desa-body space-y-1 tabular-nums">
+                        <p><i class="fas fa-droplet text-desa-700 mr-1" aria-hidden="true"></i> <span x-text="cuaca.hu + '%'"></span></p>
+                        <p><i class="fas fa-wind text-desa-400 mr-1" aria-hidden="true"></i> <span x-text="cuaca.ws + ' km/j'"></span></p>
+                    </div>
                 </div>
+            </template>
+        </div>
+
+        {{-- Kartu Gempa --}}
+        <div class="rounded-xl bg-desa-50 border border-desa-100 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-2">
+                <span class="font-display text-[11px] font-bold uppercase tracking-wider text-desa-800">Gempa Terkini</span>
+                <span class="text-[11px] text-desa-muted tabular-nums" x-text="gempa ? gempa.Jam : 'BMKG'"></span>
             </div>
 
-            {{-- 3. Kartu Agenda Desa --}}
-            <div class="civic-card overflow-hidden flex flex-col">
-                <div class="px-5 py-3.5 bg-amber-600 text-white flex items-center gap-2">
-                    <i class="fas fa-calendar-day text-xs" aria-hidden="true"></i>
-                    <h3 class="text-xs font-bold">Agenda Desa</h3>
+            <template x-if="loadingGempa">
+                <div class="space-y-2.5" aria-live="polite">
+                    <div class="h-10 rounded-lg bg-desa-100"></div>
+                    <div class="h-4 w-3/4 rounded bg-desa-100"></div>
                 </div>
+            </template>
 
-                <div class="p-5 space-y-3 flex-1">
-                    @forelse($agendas ?? [] as $agenda)
-                        <div class="flex gap-3 p-3 rounded-xl border border-slate-200/80 bg-slate-50">
-                            <div class="shrink-0 w-11 h-11 bg-civic-navy rounded-lg flex flex-col items-center justify-center text-white">
-                                <span class="text-sm font-bold leading-none tabular-nums">{{ $agenda->tanggal->format('d') }}</span>
-                                <span class="text-[10px] uppercase mt-0.5">{{ $agenda->tanggal->format('M') }}</span>
-                            </div>
-                            <div class="min-w-0">
-                                <h4 class="text-sm font-bold text-slate-900 truncate">{{ $agenda->judul }}</h4>
-                                <p class="text-xs text-slate-500 mt-0.5 truncate">
-                                    <i class="fas fa-map-marker-alt text-amber-600 mr-1" aria-hidden="true"></i>{{ $agenda->lokasi }}
-                                </p>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="h-full flex flex-col items-center justify-center py-8 text-center">
-                            <i class="fas fa-calendar-check text-2xl text-slate-300 mb-2" aria-hidden="true"></i>
-                            <p class="text-xs font-medium text-slate-500">Belum ada agenda terjadwal.</p>
-                        </div>
-                    @endforelse
+            <template x-if="!loadingGempa && errorGempa">
+                <div class="py-2 flex items-center justify-between gap-3">
+                    <p class="text-xs text-desa-muted">Gagal memuat data gempa BMKG.</p>
+                    <button type="button" @click="fetchGempa()" class="civic-btn-secondary text-xs py-1.5 px-3 shrink-0">Muat Ulang</button>
                 </div>
+            </template>
 
-                <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500">
-                    Jadwal kegiatan Pemerintah Desa Camplong II
+            <template x-if="!loadingGempa && !errorGempa && gempa">
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="inline-flex items-baseline gap-1 rounded-lg bg-[#fdf2f4] px-2.5 py-1 font-display text-lg font-extrabold text-desa-danger tabular-nums">
+                            <span x-text="gempa.Magnitude"></span>
+                            <small class="text-xs font-semibold">SR</small>
+                        </span>
+                        <span class="text-xs font-bold text-desa-body tabular-nums">Kedalaman <span x-text="gempa.Kedalaman"></span></span>
+                    </div>
+                    <p class="text-xs font-semibold text-desa-900" x-text="gempa.Wilayah"></p>
+                    <p class="text-[11px] text-desa-muted" x-text="gempa.Potensi + ' | ' + gempa.Tanggal"></p>
                 </div>
-            </div>
+            </template>
         </div>
     </div>
-</section>
+</article>
 
 @push('scripts')
 <script>
@@ -184,7 +97,6 @@
         Alpine.data('infoWidget', () => ({
             gempa: null,
             cuaca: null,
-            cuaca_list: [],
             namaLokasi: '',
             loadingGempa: true,
             loadingCuaca: true,
@@ -222,8 +134,7 @@
                     const json = await res.json();
                     if (json.data && json.data.length > 0) {
                         this.cuaca = json.data[0].cuaca[0][0];
-                        this.cuaca_list = json.data[0].cuaca[0].slice(1, 5);
-                        this.namaLokasi = json.lokasi?.desa || 'Kupang';
+                        this.namaLokasi = json.lokasi?.desa || 'Camplong II';
                     } else {
                         this.errorCuaca = true;
                     }

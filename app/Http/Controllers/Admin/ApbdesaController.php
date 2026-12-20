@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Apbdesa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class ApbdesaController extends Controller
 {
@@ -55,6 +56,7 @@ public function edit($id)
         ]);
 
         Apbdesa::create($validasi);
+        Cache::forget('beranda_data');
 
         return redirect()->back()->with('success', 'Data Anggaran berhasil ditambahkan!');
     }
@@ -62,7 +64,15 @@ public function edit($id)
     public function update(Request $request, $id)
     {
         $item = Apbdesa::findOrFail($id);
-        $item->update($request->all());
+        $validasi = $request->validate([
+            'tahun' => 'required|digits:4',
+            'jenis' => 'required|in:pendapatan,belanja',
+            'kategori' => 'required|string|max:255',
+            'anggaran' => 'required|numeric',
+            'realisasi' => 'nullable|numeric',
+        ]);
+        $item->update($validasi);
+        Cache::forget('beranda_data');
 
         return redirect()->back()->with('success', 'Data Anggaran berhasil diperbarui!');
     }
@@ -70,6 +80,7 @@ public function edit($id)
     public function destroy($id)
     {
         Apbdesa::destroy($id);
+        Cache::forget('beranda_data');
         return redirect()->back()->with('success', 'Data berhasil dihapus!');
     }
 }

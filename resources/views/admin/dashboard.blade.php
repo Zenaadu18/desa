@@ -21,7 +21,19 @@
     </div>
 
     @if(isset($totalBerita) || isset($totalGaleri) || isset($beritaHariIni))
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <a href="{{ route('admin.pengajuan.index', ['status' => 'pending']) }}" class="civic-card-interactive p-5">
+                <p class="text-xs text-slate-500">Pengajuan Pending</p>
+                <p class="mt-1 text-2xl font-bold text-amber-700 tabular-nums">{{ $pengajuanPending ?? 0 }}</p>
+            </a>
+            <a href="{{ route('admin.pengajuan.index', ['status' => 'diproses']) }}" class="civic-card-interactive p-5">
+                <p class="text-xs text-slate-500">Pengajuan Diproses</p>
+                <p class="mt-1 text-2xl font-bold text-blue-700 tabular-nums">{{ $pengajuanDiproses ?? 0 }}</p>
+            </a>
+            <a href="{{ route('admin.pengaduan.index') }}" class="civic-card-interactive p-5">
+                <p class="text-xs text-slate-500">Pengaduan Baru</p>
+                <p class="mt-1 text-2xl font-bold text-rose-700 tabular-nums">{{ $pengaduanBaru ?? 0 }}</p>
+            </a>
             <div class="civic-card p-5">
                 <p class="text-xs text-slate-500">Total Berita</p>
                 <p class="mt-1 text-2xl font-bold text-slate-900 tabular-nums">{{ $totalBerita ?? 0 }}</p>
@@ -29,10 +41,6 @@
             <div class="civic-card p-5">
                 <p class="text-xs text-slate-500">Total Galeri</p>
                 <p class="mt-1 text-2xl font-bold text-slate-900 tabular-nums">{{ $totalGaleri ?? 0 }}</p>
-            </div>
-            <div class="civic-card p-5">
-                <p class="text-xs text-slate-500">Berita Terbit Hari Ini</p>
-                <p class="mt-1 text-2xl font-bold text-slate-900 tabular-nums">{{ $beritaHariIni ?? 0 }}</p>
             </div>
         </div>
     @endif

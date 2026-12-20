@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Galeri;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use App\Services\ImageService;
 
@@ -36,6 +37,7 @@ class GaleriController extends Controller
             'judul' => $request->judul,
             'foto'  => ImageService::uploadAndOptimize($request->file('foto'), 'galeri')
         ]);
+        Cache::forget('beranda_data');
     }
 
     return redirect()->route('admin.galeri.index')->with('success', 'Foto berhasil disimpan!');
@@ -68,6 +70,8 @@ class GaleriController extends Controller
             'foto'  => $namaFoto
         ]);
 
+        Cache::forget('beranda_data');
+
         return redirect()->route('admin.galeri.index')->with('success', 'Galeri berhasil diperbarui!');
     }
 
@@ -78,6 +82,8 @@ class GaleriController extends Controller
         ImageService::delete($galeri->foto);
         
         $galeri->delete();
+
+        Cache::forget('beranda_data');
 
         return redirect()->route('admin.galeri.index')->with('success', 'Foto galeri berhasil dihapus!');
     }

@@ -1,81 +1,127 @@
-<section class="py-10 lg:py-12 cv-auto">
+@php
+    $feedItems = collect();
+
+    foreach ($beritas ?? [] as $item) {
+        $gambarPath = $item->gambar
+            ? (str_starts_with($item->gambar, 'berita/') ? asset('storage/' . $item->gambar) : asset('storage/berita/' . $item->gambar))
+            : null;
+        $feedItems->push([
+            'type' => 'berita',
+            'kind' => 'Berita',
+            'day' => $item->created_at ? $item->created_at->format('d') : '01',
+            'month' => $item->created_at ? $item->created_at->translatedFormat('M') : 'Des',
+            'title' => $item->judul,
+            'desc' => \Illuminate\Support\Str::limit(trim(html_entity_decode(strip_tags($item->konten ?? ''))), 90),
+            'loc' => $item->kategori ?? 'Warta Desa',
+            'img' => $gambarPath,
+            'url' => route('berita.show', $item->slug),
+        ]);
+    }
+
+    foreach ($galeris ?? [] as $g) {
+        $fotoPath = $g->foto
+            ? (str_starts_with($g->foto, 'galeri/') ? asset('storage/' . $g->foto) : asset('storage/galeri/' . $g->foto))
+            : null;
+        $feedItems->push([
+            'type' => 'galeri',
+            'kind' => 'Galeri',
+            'day' => $g->created_at ? $g->created_at->format('d') : '01',
+            'month' => $g->created_at ? $g->created_at->translatedFormat('M') : 'Des',
+            'title' => $g->judul,
+            'desc' => 'Dokumentasi kegiatan Pemerintah Desa Camplong II.',
+            'loc' => 'Galeri Desa',
+            'img' => $fotoPath,
+            'url' => route('galeri.show', $g->id),
+        ]);
+    }
+@endphp
+
+<section id="berita-galeri" class="bg-white py-14 sm:py-16 cv-auto" x-data="{ filter: 'all' }">
     <div class="civic-container">
-        <x-section-header
-            eyebrow="Warta Desa"
-            title="Berita & Informasi Terkini"
-            subtitle="Kabar resmi kegiatan, pengumuman, dan program kerja Pemerintah Desa Camplong II."
-            :actionHref="route('berita.index')"
-            actionLabel="Semua Berita"
-        />
+        <div data-reveal="up">
+            <x-section-header
+                eyebrow="Warta & Dokumentasi"
+                title="Berita & Galeri Terkini"
+                subtitle="Kabar resmi kegiatan, pengumuman, dan dokumentasi Pemerintah Desa Camplong II."
+                :actionHref="route('berita.index')"
+                actionLabel="Semua Berita"
+            />
+        </div>
 
-        @if($beritas->isNotEmpty())
-            <div class="relative">
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+            <button type="button" @click="filter = 'all'" :aria-pressed="(filter === 'all').toString()"
+                class="min-h-[38px] rounded-full px-4 border font-display text-xs font-bold transition-colors"
+                :class="filter === 'all' ? 'bg-desa-800 border-desa-800 text-white' : 'bg-white border-desa-line text-desa-body hover:border-desa-700'">
+                Semua ({{ $feedItems->count() }})
+            </button>
+            <button type="button" @click="filter = 'berita'" :aria-pressed="(filter === 'berita').toString()"
+                class="min-h-[38px] rounded-full px-4 border font-display text-xs font-bold transition-colors"
+                :class="filter === 'berita' ? 'bg-desa-800 border-desa-800 text-white' : 'bg-white border-desa-line text-desa-body hover:border-desa-700'">
+                Berita ({{ $feedItems->where('type', 'berita')->count() }})
+            </button>
+            <button type="button" @click="filter = 'galeri'" :aria-pressed="(filter === 'galeri').toString()"
+                class="min-h-[38px] rounded-full px-4 border font-display text-xs font-bold transition-colors"
+                :class="filter === 'galeri' ? 'bg-desa-800 border-desa-800 text-white' : 'bg-white border-desa-line text-desa-body hover:border-desa-700'">
+                Galeri ({{ $feedItems->where('type', 'galeri')->count() }})
+            </button>
+        </div>
+
+        @if($feedItems->isNotEmpty())
+            <div class="relative" data-reveal="up" style="--reveal-delay: 80ms">
+                <button type="button" onclick="document.getElementById('news-track').scrollBy({ left: -300, behavior: 'smooth' })"
+                    aria-label="Geser kartu ke kiri"
+                    class="hidden sm:flex absolute -left-3 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-desa-700 text-white border-2 border-white shadow-lg items-center justify-center hover:bg-desa-800 transition-colors">
+                    <i class="fas fa-chevron-left text-xs" aria-hidden="true"></i>
+                </button>
+
                 <div id="news-track" class="civic-snap-track pb-2">
-                    @foreach($beritas as $item)
-                        @php
-                            $gambarPath = $item->gambar
-                                ? (str_starts_with($item->gambar, 'berita/') ? asset('storage/' . $item->gambar) : asset('storage/berita/' . $item->gambar))
-                                : null;
-                        @endphp
-                        <article class="civic-snap-item w-[280px] sm:w-[320px] civic-card-interactive overflow-hidden flex flex-col">
-                            <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
-                                @if($gambarPath)
-                                    <img src="{{ $gambarPath }}" width="640" height="400" loading="lazy" decoding="async"
-                                        alt="{{ $item->judul }}"
-                                        class="w-full h-full object-cover">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center text-slate-300">
-                                        <i class="fas fa-newspaper text-3xl" aria-hidden="true"></i>
-                                    </div>
-                                @endif
-                            </div>
+                    @foreach($feedItems as $card)
+                        <a href="{{ $card['url'] }}"
+                            x-show="filter === 'all' || filter === '{{ $card['type'] }}'"
+                            class="civic-snap-item group relative w-[250px] sm:w-[272px] aspect-[4/5] rounded-2xl overflow-hidden bg-desa-900 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 block">
+                            @if($card['img'])
+                                <img src="{{ $card['img'] }}" width="400" height="500" loading="lazy" decoding="async"
+                                    alt="{{ $card['title'] }}"
+                                    class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            @endif
 
-                            <div class="p-5 flex flex-col flex-1">
-                                <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">
-                                    <span class="font-semibold text-blue-700">{{ $item->kategori ?? 'Berita' }}</span>
-                                    <time datetime="{{ $item->created_at->toDateString() }}" class="tabular-nums">
-                                        {{ $item->created_at->translatedFormat('d M Y') }}
-                                    </time>
-                                </div>
+                            <div class="absolute inset-0 bg-gradient-to-b from-desa-950/25 via-desa-950/15 to-desa-950/92" aria-hidden="true"></div>
 
-                                <h3 class="text-base font-bold text-slate-900 leading-snug line-clamp-2 mb-2">
-                                    <a href="{{ route('berita.show', $item->slug) }}" class="hover:text-blue-700 transition-colors">
-                                        {{ $item->judul }}
-                                    </a>
+                            {{-- Circular date badge --}}
+                            <span class="absolute top-3.5 left-3.5 w-13 h-13 rounded-full bg-desa-800/90 border border-white/35 text-white flex flex-col items-center justify-center leading-none font-display tabular-nums">
+                                <strong class="text-base font-extrabold">{{ $card['day'] }}</strong>
+                                <span class="text-[9.5px] font-semibold uppercase tracking-wider mt-0.5">{{ $card['month'] }}</span>
+                            </span>
+
+                            <span class="absolute top-4 right-3.5 rounded-full bg-desa-950/70 px-2.5 py-1 font-display text-[10px] font-bold uppercase tracking-wider text-white">
+                                {{ $card['kind'] }}
+                            </span>
+
+                            <div class="absolute inset-x-0 bottom-0 p-4 text-white">
+                                <h3 class="font-display text-[15px] font-bold leading-snug line-clamp-2">
+                                    {{ $card['title'] }}
                                 </h3>
-
-                                <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed flex-1">
-                                    {{ Str::limit(strip_tags($item->konten), 90) }}
+                                <p class="mt-1.5 text-xs text-white/85 line-clamp-2 leading-relaxed">
+                                    {{ $card['desc'] }}
                                 </p>
-
-                                <div class="mt-4 pt-3 border-t border-slate-100">
-                                    <a href="{{ route('berita.show', $item->slug) }}"
-                                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900">
-                                        <span>Baca selengkapnya</span>
-                                        <i class="fas fa-arrow-right text-[10px]" aria-hidden="true"></i>
-                                    </a>
-                                </div>
+                                <span class="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-desa-200">
+                                    <i class="fas fa-map-pin text-[10px]" aria-hidden="true"></i>
+                                    <span>{{ $card['loc'] }}</span>
+                                </span>
                             </div>
-                        </article>
+                        </a>
                     @endforeach
                 </div>
 
-                <div class="mt-4 flex justify-end gap-2">
-                    <button type="button" onclick="document.getElementById('news-track').scrollBy({ left: -340, behavior: 'smooth' })"
-                        aria-label="Geser berita ke kiri"
-                        class="civic-btn-secondary w-10 h-10 p-0">
-                        <i class="fas fa-chevron-left text-xs" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" onclick="document.getElementById('news-track').scrollBy({ left: 340, behavior: 'smooth' })"
-                        aria-label="Geser berita ke kanan"
-                        class="civic-btn-secondary w-10 h-10 p-0">
-                        <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
-                    </button>
-                </div>
+                <button type="button" onclick="document.getElementById('news-track').scrollBy({ left: 300, behavior: 'smooth' })"
+                    aria-label="Geser kartu ke kanan"
+                    class="hidden sm:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-desa-700 text-white border-2 border-white shadow-lg items-center justify-center hover:bg-desa-800 transition-colors">
+                    <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
+                </button>
             </div>
         @else
-            <div class="civic-card p-10 text-center">
-                <p class="text-sm font-medium text-slate-500">Belum ada berita yang diterbitkan.</p>
+            <div class="rounded-2xl border border-dashed border-desa-line bg-desa-50 p-10 text-center">
+                <p class="text-sm font-medium text-desa-muted">Belum ada berita atau galeri yang diterbitkan.</p>
             </div>
         @endif
     </div>

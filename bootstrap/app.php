@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         // Daftarkan alias 'role' agar bisa dipakai di web.php
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleCheck::class,

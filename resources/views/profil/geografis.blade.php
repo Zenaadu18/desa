@@ -1,142 +1,156 @@
 @extends('profil.layout')
 
+@section('profil_title', 'Wilayah & Geografis')
+@section('profil_subtitle', 'Bentang alam, batas administrasi, topografi, dan pembagian dusun Desa Camplong II.')
+
 @section('profil_content')
-<div class="animate-slide-in max-w-4xl mx-auto pb-20">
-    {{-- HEADER SECTION --}}
-    <div class="mb-12" data-aos="fade-up">
-        <div class="flex items-center gap-3 mb-2">
-            <div class="w-12 h-1.5 bg-blue-900 rounded-full"></div>
-            <div class="w-4 h-1.5 bg-orange-500 rounded-full"></div>
-        </div>
-        <h2 class="text-3xl md:text-4xl font-black text-blue-900 uppercase tracking-tighter">
-            Geografis <span class="text-orange-500">& Demografis</span>
-        </h2>
-        <p class="text-gray-500 mt-3 font-medium text-sm md:text-base leading-relaxed uppercase tracking-widest">
-            Bentang Alam dan Struktur Kependudukan Desa Camplong II.
-        </p>
-    </div>
-
-    {{-- STATISTIC CARDS --}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12" data-aos="fade-up">
-        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4">
-            <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-900">
-                <i class="fas fa-vector-square text-xl"></i>
+<div class="space-y-8">
+    {{-- Ringkasan Metrik Wilayah --}}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" data-reveal="up">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-desa-800 text-white flex items-center justify-center shrink-0">
+                <i class="fas fa-vector-square text-sm" aria-hidden="true"></i>
             </div>
             <div>
-                <p class="text-[10px] uppercase font-black text-gray-400 tracking-widest">Luas Wilayah</p>
-                <h4 class="text-xl font-bold text-blue-900">11.625 <span class="text-sm font-medium">Km²</span></h4>
+                <p class="text-[11px] font-medium text-slate-500">Luas Wilayah</p>
+                <p class="text-lg font-bold text-slate-900 tabular-nums">11.625 <span class="text-xs font-medium text-slate-500">Km²</span></p>
             </div>
         </div>
-        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4">
-            <div class="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500">
-                <i class="fas fa-users text-xl"></i>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
+                <i class="fas fa-users text-sm" aria-hidden="true"></i>
             </div>
             <div>
-                <p class="text-[10px] uppercase font-black text-gray-400 tracking-widest">Populasi (2024)</p>
-                <h4 class="text-xl font-bold text-blue-900">3.627 <span class="text-sm font-medium">Jiwa</span></h4>
+                <p class="text-[11px] font-medium text-slate-500">Populasi (Maret 2024)</p>
+                <p class="text-lg font-bold text-slate-900 tabular-nums">3.627 <span class="text-xs font-medium text-slate-500">Jiwa</span></p>
             </div>
         </div>
-        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4">
-            <div class="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center text-green-600">
-                <i class="fas fa-home text-xl"></i>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                <i class="fas fa-home text-sm" aria-hidden="true"></i>
             </div>
             <div>
-                <p class="text-[10px] uppercase font-black text-gray-400 tracking-widest">Kepala Keluarga</p>
-                <h4 class="text-xl font-bold text-blue-900">921 <span class="text-sm font-medium">KK</span></h4>
+                <p class="text-[11px] font-medium text-slate-500">Kepala Keluarga</p>
+                <p class="text-lg font-bold text-slate-900 tabular-nums">921 <span class="text-xs font-medium text-slate-500">KK</span></p>
             </div>
         </div>
     </div>
 
-    {{-- BATAS WILAYAH & PETA --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
-        <div data-aos="fade-right">
-            <h4 class="text-blue-900 font-black uppercase text-sm mb-6 flex items-center gap-2">
-                <i class="fas fa-map-marked-alt text-orange-500"></i> Batas Administrasi
-            </h4>
-            <div class="space-y-4">
-                <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                    <span class="bg-white px-3 py-1 rounded-lg shadow-sm text-blue-900 font-bold text-xs">Utara</span>
-                    <p class="text-sm text-gray-600 font-medium">Desa Ekateta (Kec. Fatuleu)</p>
+    {{-- Batas Wilayah + Peta Administrasi --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 space-y-5" data-reveal="right">
+            <div>
+                <h2 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <i class="fas fa-compass text-amber-600" aria-hidden="true"></i>
+                    <span>Batas Administrasi Wilayah</span>
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    @php
+                        $batas = [
+                            ['Utara', 'Desa Ekateta (Kec. Fatuleu)'],
+                            ['Selatan', 'Kel. Camplong I dan Desa Kuimasi'],
+                            ['Timur', 'Desa Sillu dan Desa Oesusu'],
+                            ['Barat', 'Desa Tolnaku dan Kec. Kupang Timur'],
+                        ];
+                    @endphp
+                    @foreach($batas as $b)
+                        <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                            <span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-blue-700 mb-1">
+                                {{ $b[0] }}
+                            </span>
+                            <p class="text-xs font-medium text-slate-700">{{ $b[1] }}</p>
+                        </div>
+                    @endforeach
                 </div>
-                <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                    <span class="bg-white px-3 py-1 rounded-lg shadow-sm text-blue-900 font-bold text-xs">Selatan</span>
-                    <p class="text-sm text-gray-600 font-medium">Kel. Camplong I dan Desa Kuimasi</p>
+            </div>
+
+            {{-- Topografi & Iklim --}}
+            <div class="rounded-xl bg-desa-900 text-white p-5 space-y-4">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-desa-200">Topografi &amp; Iklim</h3>
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-200">Tanah Datar sampai Berombak</span>
+                            <span class="font-mono font-bold text-white tabular-nums">30%</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                            <div class="bg-amber-400 h-full rounded-full" style="width: 30%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-200">Berombak sampai Berbukit</span>
+                            <span class="font-mono font-bold text-white tabular-nums">45%</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                            <div class="bg-blue-400 h-full rounded-full" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-200">Berbukit sampai Bergunung</span>
+                            <span class="font-mono font-bold text-white tabular-nums">25%</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                            <div class="bg-emerald-400 h-full rounded-full" style="width: 25%"></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                    <span class="bg-white px-3 py-1 rounded-lg shadow-sm text-blue-900 font-bold text-xs">Timur</span>
-                    <p class="text-sm text-gray-600 font-medium">Desa Sillu dan Desa Oesusu</p>
-                </div>
-                <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                    <span class="bg-white px-3 py-1 rounded-lg shadow-sm text-blue-900 font-bold text-xs">Barat</span>
-                    <p class="text-sm text-gray-600 font-medium">Desa Tolnaku dan Kec. Kupang Timur</p>
+
+                <div class="pt-3 border-t border-white/10 grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <p class="text-slate-400 text-[11px]">Suhu Harian</p>
+                        <p class="font-semibold text-white tabular-nums">26°C s.d. 31°C</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-[11px]">Musim Hujan</p>
+                        <p class="font-semibold text-white">Juli s.d. Oktober</p>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div data-aos="fade-left">
-            <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-8 border-white">
-                <img src="/img/wilayah.png" alt="Peta Desa Camplong II" class="w-full h-full object-cover">
-                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-blue-900 p-6">
-                    <p class="text-white text-[10px] font-bold uppercase tracking-widest">Gambar 1.1: Peta Desa Camplong II</p>
+        <div class="lg:col-span-6" data-reveal="left" style="--reveal-delay: 80ms">
+            <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-100">
+                <img src="{{ asset('img/wilayah.webp') }}" width="800" height="600"
+                    alt="Peta Administrasi Desa Camplong II"
+                    class="w-full aspect-[4/3] object-cover">
+                <div class="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2">
+                    <span class="text-xs font-medium text-slate-600">Peta Administrasi Desa Camplong II</span>
+                    <button type="button" x-data
+                        @click="$dispatch('open-preview-modal', { title: 'Peta Wilayah Desa Camplong II', url: {{ Js::from(asset('img/wilayah.webp')) }} })"
+                        class="text-xs font-semibold text-desa-700 hover:underline">
+                        Perbesar Peta
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- KONDISI ALAM & TOPOGRAFI --}}
-    <div class="bg-blue-900 rounded-[2.5rem] p-8 md:p-12 text-white mb-16 relative overflow-hidden" data-aos="zoom-in">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 blur-3xl rounded-full"></div>
-        <div class="relative z-10">
-            <h4 class="text-orange-400 font-black uppercase text-xs tracking-widest mb-8">Kondisi Alam & Topografi</h4>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div>
-                    <div class="text-3xl font-black mb-2 italic">30%</div>
-                    <p class="text-blue-100 text-xs leading-relaxed opacity-80 uppercase tracking-tighter">Tanah Datar sampai Berombak</p>
-                </div>
-                <div class="border-l border-blue-800 md:pl-8">
-                    <div class="text-3xl font-black mb-2 italic">45%</div>
-                    <p class="text-blue-100 text-xs leading-relaxed opacity-80 uppercase tracking-tighter">Berombak sampai Berbukit</p>
-                </div>
-                <div class="border-l border-blue-800 md:pl-8">
-                    <div class="text-3xl font-black mb-2 italic">25%</div>
-                    <p class="text-blue-100 text-xs leading-relaxed opacity-80 uppercase tracking-tighter">Berbukit sampai Bergunung</p>
-                </div>
-            </div>
-
-            <div class="mt-12 pt-8 border-t border-blue-800 grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="flex items-center gap-4">
-                    <i class="fas fa-thermometer-half text-orange-400 text-2xl"></i>
-                    <p class="text-sm font-medium">Suhu Harian: <span class="text-orange-400 font-bold">26°C — 31°C</span></p>
-                </div>
-                <div class="flex items-center gap-4">
-                    <i class="fas fa-cloud-showers-heavy text-orange-400 text-2xl"></i>
-                    <p class="text-sm font-medium">Hujan: <span class="text-orange-400 font-bold">Juli — Oktober</span></p>
-                </div>
-            </div>
+    {{-- Struktur Kewilayahan Dusun --}}
+    <div class="pt-6 border-t border-slate-200" data-reveal="up">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-bold text-slate-900">Pembagian Wilayah Dusun</h2>
+            <span class="text-[11px] text-slate-500">Sumber: Profil Desa Camplong II (Maret 2024)</span>
         </div>
-    </div>
 
-    {{-- PEMBAGIAN WILAYAH DUSUN --}}
-    <div data-aos="fade-up">
-        <h4 class="text-blue-900 font-black uppercase text-sm mb-6 flex items-center gap-2">
-            <i class="fas fa-sitemap text-orange-500"></i> Struktur Kewilayahan
-        </h4>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-            @php
-                $dusuns = [
-                    ['I', '6 RT', '3 RW'], ['II', '3 RT', '1 RW'], ['III', '2 RT', '2 RW'],
-                    ['IV', '2 RT', '1 RW'], ['V', '5 RT', '2 RW'], ['VI', '4 RT', '2 RW']
-                ];
-            @endphp
+        @php
+            $dusuns = [
+                ['I', '6 RT', '3 RW'], ['II', '3 RT', '1 RW'], ['III', '2 RT', '2 RW'],
+                ['IV', '2 RT', '1 RW'], ['V', '5 RT', '2 RW'], ['VI', '4 RT', '2 RW'],
+            ];
+        @endphp
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             @foreach($dusuns as $dusun)
-            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center group hover:bg-blue-900 transition-all duration-300">
-                <h5 class="text-blue-900 font-black group-hover:text-orange-400 transition-colors">Dusun {{ $dusun[0] }}</h5>
-                <p class="text-[10px] text-gray-500 group-hover:text-white uppercase font-bold mt-1">{{ $dusun[1] }} | {{ $dusun[2] }}</p>
-            </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-center hover:border-blue-600/40 hover:bg-white transition-colors">
+                    <p class="text-sm font-bold text-slate-900">Dusun {{ $dusun[0] }}</p>
+                    <p class="mt-1 text-xs font-medium text-slate-500 tabular-nums">{{ $dusun[1] }} &middot; {{ $dusun[2] }}</p>
+                </div>
             @endforeach
         </div>
-        <p class="text-center mt-8 text-[10px] text-gray-400 italic uppercase tracking-widest">Sumber: Profil Desa Camplong II — Periode Maret 2024</p>
     </div>
 </div>
 @endsection

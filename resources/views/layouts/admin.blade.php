@@ -9,7 +9,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@500;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" type="text/css" href="https://unpkg.com/trix@2.0.8/dist/trix.css">
 
@@ -88,6 +88,20 @@
                     class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.pengaduan.*') ? 'bg-blue-700 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                     <i class="fas fa-bullhorn w-4 text-center" aria-hidden="true"></i>
                     <span>Pengaduan Warga</span>
+                </a>
+
+                <p class="pt-5 pb-1.5 px-3.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Kependudukan</p>
+
+                <a href="{{ route('admin.penduduk.index') }}"
+                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.penduduk.*') ? 'bg-blue-700 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <i class="fas fa-address-book w-4 text-center" aria-hidden="true"></i>
+                    <span>Data Penduduk</span>
+                </a>
+
+                <a href="{{ route('admin.warga.index') }}"
+                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.warga.*') ? 'bg-blue-700 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <i class="fas fa-users w-4 text-center" aria-hidden="true"></i>
+                    <span>Akun Warga</span>
                 </a>
 
                 @if(Auth::user()->role === 'super_admin')

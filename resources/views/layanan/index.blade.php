@@ -30,7 +30,7 @@
                 </div>
                 <div>
                     <p class="text-xs text-slate-500">Total Pengajuan</p>
-                    <p class="text-sm font-bold text-slate-900 tabular-nums">{{ $riwayat->count() }} Surat</p>
+                    <p class="text-sm font-bold text-slate-900 tabular-nums">{{ $riwayat->total() }} Surat</p>
                 </div>
             </div>
 
@@ -49,7 +49,7 @@
         <div class="civic-card overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
                 <h2 class="text-base font-bold text-slate-900">Daftar Permohonan Anda</h2>
-                <span class="text-xs text-slate-500 tabular-nums">{{ $riwayat->count() }} entri</span>
+                <span class="text-xs text-slate-500 tabular-nums">{{ $riwayat->total() }} entri</span>
             </div>
 
             <div class="overflow-x-auto">
@@ -119,6 +119,12 @@
                     </tbody>
                 </table>
             </div>
+
+            @if($riwayat->hasPages())
+                <div class="px-6 py-4 border-t border-slate-100">
+                    {{ $riwayat->links() }}
+                </div>
+            @endif
         </div>
     </div>
 </div>

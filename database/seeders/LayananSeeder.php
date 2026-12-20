@@ -10,9 +10,6 @@ class LayananSeeder extends Seeder
 {
     public function run(): void
     {
-        // Gunakan 'layanan' sesuai nama tabel di database kamu
-        DB::table('layanan')->truncate();
-
         $now = Carbon::now();
 
         $data = [
@@ -81,7 +78,11 @@ class LayananSeeder extends Seeder
             ],
         ];
 
-        // Pastikan di sini juga tertulis 'layanan'
-        DB::table('layanan')->insert($data);
+        foreach ($data as $item) {
+            DB::table('layanan')->updateOrInsert(
+                ['slug' => $item['slug']],
+                $item
+            );
+        }
     }
 }

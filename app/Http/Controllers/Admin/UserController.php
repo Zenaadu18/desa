@@ -17,7 +17,8 @@ class UserController extends Controller
     public function index()
     {
         // Mengambil semua user kecuali yang sedang login
-        $users = User::where('id', '!=', Auth::id())
+        $users = User::whereIn('role', ['admin', 'super_admin'])
+                     ->where('id', '!=', Auth::id())
                      ->orderBy('created_at', 'desc')
                      ->get();
 

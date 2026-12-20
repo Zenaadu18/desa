@@ -47,4 +47,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function penduduk()
+    {
+        return $this->belongsTo(Penduduks::class, 'nik', 'nik');
+    }
 }

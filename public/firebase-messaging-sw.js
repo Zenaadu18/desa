@@ -18,14 +18,36 @@ firebase.initializeApp(firebaseConfig);
 // Initialize Firebase Messaging
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage(function(payload) {
-  console.log('[firebase-messaging-sw.js] Received background message ', payload);
-  const notificationTitle = payload.notification.title;
-  const notificationOptions = {
-    body: payload.notification.body,
-    icon: '/img/logo/logo.png', // Ganti dengan path logo Anda jika berbeda
-    data: payload.data,
-  };
+messaging.onBackgroundMessage(function (payload) {
+    // Jika payload sudah memiliki blok `notification`, FCM SDK menampilkan notifikasi otomatis.
+    if (payload.notification) {
+        return;
+    }
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+    const title = payload.data?.title || 'Pemberitahuan Baru';
+    const options = {
+        body: payload.data?.message || payload.data?.body || 'Anda memiliki pemberitahuan baru.',
+        icon: '/img/logo/logo.png',
+        data: payload.data || {},
+    };
+
+    return self.registration.showNotification(title, options);
+});
+
+self.addEventListener('notificationclick', function (event) {
+    event.notification.close();
+    const targetUrl = event.notification.data?.url || '/';
+
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
+            for (const client of clientList) {
+                if (client.url === targetUrl && 'focus' in client) {
+                    return client.focus();
+                }
+            }
+            if (clients.openWindow) {
+                return clients.openWindow(targetUrl);
+            }
+        })
+    );
 });

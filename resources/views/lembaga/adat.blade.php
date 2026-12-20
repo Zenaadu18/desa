@@ -1,28 +1,27 @@
-@extends('layouts.app')
+@extends('lembaga.layout')
 
-@section('no-hero')
-@endsection
+@section('lembaga_title', 'Lembaga Adat & Tokoh Masyarakat')
+@section('lembaga_subtitle', 'Pelestari tradisi "Sanaplo" dan penjaga nilai-nilai luhur masyarakat Meto di Camplong II.')
+@section('lembaga_breadcrumb', 'Lembaga Adat')
 
-@section('content')
-<div class="bg-slate-50 min-h-screen pb-20">
-    <div class="bg-blue-900 pt-20 pb-32 px-6">
-        <div class="max-w-4xl mx-auto text-center">
-            <div class="inline-block px-4 py-1 bg-orange-500 rounded-full text-[10px] font-black text-white uppercase tracking-[0.3em] mb-4">Kearifan Lokal</div>
-            <h1 class="text-4xl font-black text-white uppercase italic tracking-tighter">Lembaga Adat</h1>
-            <p class="text-amber-100 mt-4 text-sm leading-relaxed opacity-80">Pelestari tradisi "Sanaplo" dan penjaga nilai-nilai luhur masyarakat Meto di Camplong II.</p>
+@section('lembaga_content')
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-8 space-y-4" data-reveal="up">
+        <div>
+            <p class="civic-eyebrow mb-1">Kearifan Lokal</p>
+            <h2 class="civic-heading">Peran Tokoh Adat</h2>
         </div>
+        <p class="text-sm text-desa-body leading-relaxed">
+            Lembaga Adat memiliki peran sentral dalam menyelesaikan sengketa sosial melalui pendekatan kekeluargaan, mengatur jalannya upacara adat, serta memastikan identitas luhur <strong>"Sanaplo"</strong> tetap hidup di tengah generasi muda Desa Camplong II.
+        </p>
     </div>
 
-    <div class="max-w-4xl mx-auto px-6 -mt-16">
-        <div class="bg-white p-8 rounded-[3rem] shadow-xl border border-amber-100 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-8 opacity-5">
-                <i class="fas fa-monument text-9xl"></i>
-            </div>
-            <h4 class="text-amber-800 font-black uppercase text-xs mb-6 tracking-widest">Peran Tokoh Adat</h4>
-            <div class="prose prose-sm text-gray-600 leading-relaxed text-justify">
-                <p>Lembaga Adat memiliki peran sentral dalam menyelesaikan sengketa sosial melalui pendekatan kekeluargaan, mengatur jalannya upacara adat, serta memastikan identitas "Sanaplo" tetap hidup di tengah generasi muda.</p>
-            </div>
-        </div>
-    </div>
+    <aside class="lg:col-span-4 rounded-2xl bg-desa-900 text-white p-6" data-reveal="left" style="--reveal-delay: 60ms">
+        <i class="fas fa-monument text-desa-400 text-2xl mb-3" aria-hidden="true"></i>
+        <h3 class="font-display text-sm font-bold text-white">Identitas Budaya</h3>
+        <p class="mt-2 text-xs text-[#d6eaec] leading-relaxed">
+            Menjaga keharmonisan masyarakat melalui musyawarah adat, tata krama Meto, dan pelestarian tradisi desa.
+        </p>
+    </aside>
 </div>
 @endsection

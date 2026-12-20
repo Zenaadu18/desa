@@ -1,58 +1,45 @@
-<section class="py-10 lg:py-12 bg-white border-y border-slate-200">
+<section class="bg-white pt-4 pb-10 sm:pb-12">
     <div class="civic-container">
-        <x-section-header
-            eyebrow="Akses Cepat"
-            title="Layanan & Direktori Desa"
-            subtitle="Pilih layanan administrasi atau informasi publik yang ingin Anda akses."
-        />
+        <div data-reveal="up" class="flex flex-col lg:flex-row lg:items-center justify-between gap-7">
+            {{-- 2 Stacked Audience Pill Buttons --}}
+            <div class="flex flex-row lg:flex-col gap-2.5 lg:min-w-[185px]">
+                <a href="{{ auth()->check() ? route('pengajuan.index') : route('layanan.daftar') }}"
+                    class="flex-1 lg:flex-none min-h-[44px] inline-flex items-center justify-center rounded-full bg-desa-800 px-5 py-2.5 font-display text-xs font-bold uppercase tracking-wide text-white hover:bg-desa-900 transition-colors">
+                    Layanan Warga
+                </a>
+                <a href="{{ route('layanan.lapor') }}"
+                    class="flex-1 lg:flex-none min-h-[44px] inline-flex items-center justify-center rounded-full bg-desa-400 px-5 py-2.5 font-display text-xs font-bold uppercase tracking-wide text-desa-950 hover:bg-desa-200 transition-colors">
+                    Lapor &amp; Aduan
+                </a>
+            </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {{-- Highlight Layanan Utama (Asimetri untuk hierarki visual R-14) --}}
-            <a href="{{ route('pengajuan.index') }}"
-                class="lg:col-span-4 rounded-2xl bg-civic-navy text-white p-6 sm:p-7 flex flex-col justify-between border border-slate-800 hover:bg-civic-navy-soft transition-colors group">
-                <div>
-                    <span class="inline-flex items-center gap-2 rounded-lg bg-amber-500/15 border border-amber-400/30 px-2.5 py-1 text-xs font-semibold text-amber-300">
-                        Layanan Utama
-                    </span>
-                    <h3 class="mt-4 text-xl font-bold text-white">Layanan Surat Online</h3>
-                    <p class="mt-2 text-sm text-slate-300 leading-relaxed">
-                        Ajukan SKCK, SKTM, SKU, KTP/KK, dan Akta secara daring tanpa harus mengantre lama di kantor desa.
-                    </p>
-                </div>
-                <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-sm font-semibold text-amber-400">
-                    <span>Buka Layanan Mandiri</span>
-                    <i class="fas fa-arrow-right text-xs transition-transform group-hover:translate-x-1" aria-hidden="true"></i>
-                </div>
-            </a>
-
-            {{-- Grid Direktori Pendukung --}}
+            {{-- 5 Circular Teal Icon Buttons --}}
             @php
-                $shortcuts = [
-                    ['route' => 'statistik.kependudukan', 'icon' => 'fa-chart-pie', 'title' => 'Data Kependudukan', 'desc' => 'Populasi, pendidikan & profesi'],
-                    ['route' => 'pemdes', 'icon' => 'fa-users-cog', 'title' => 'Perangkat Desa', 'desc' => 'Profil & struktur jabatan'],
-                    ['route' => 'profil.sejarah', 'icon' => 'fa-landmark', 'title' => 'Sejarah Desa', 'desc' => 'Asal-usul Camplong II'],
-                    ['route' => 'peraturan.index', 'icon' => 'fa-gavel', 'title' => 'Produk Hukum', 'desc' => 'Peraturan & keputusan desa'],
-                    ['route' => 'layanan.lapor', 'icon' => 'fa-bullhorn', 'title' => 'Aduan Warga', 'desc' => 'Sampaikan aspirasi & laporan'],
-                    ['route' => 'galeri.index', 'icon' => 'fa-images', 'title' => 'Galeri Kegiatan', 'desc' => 'Dokumentasi desa'],
-                    ['route' => 'profil.geografis', 'icon' => 'fa-map-marked-alt', 'title' => 'Peta & Wilayah', 'desc' => 'Batas & kondisi geografis'],
-                    ['route' => 'statistik.bansos', 'icon' => 'fa-hand-holding-heart', 'title' => 'Data Bantuan', 'desc' => 'Informasi penerima manfaat'],
+                $circleItems = [
+                    ['route' => 'pemdes', 'icon' => 'fa-landmark', 'label' => 'Pemdes & BPD'],
+                    ['route' => 'layanan.daftar', 'icon' => 'fa-file-signature', 'label' => 'Surat Online'],
+                    ['route' => 'lembaga.bumdes', 'icon' => 'fa-store', 'label' => 'BUMDes'],
+                    ['route' => 'lembaga.lpm', 'icon' => 'fa-people-group', 'label' => 'Lembaga Desa'],
+                    ['route' => 'statistik.kependudukan', 'icon' => 'fa-chart-column', 'label' => 'Statistik'],
                 ];
             @endphp
 
-            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
-                @foreach($shortcuts as $item)
+            <div class="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                @foreach($circleItems as $item)
                     <a href="{{ route($item['route']) }}"
-                        class="civic-card-interactive p-4 flex flex-col justify-between gap-3 group">
-                        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 group-hover:bg-blue-700 group-hover:text-white flex items-center justify-center transition-colors">
-                            <i class="fas {{ $item['icon'] }} text-base" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors">{{ $item['title'] }}</h3>
-                            <p class="mt-0.5 text-xs text-slate-500 leading-snug">{{ $item['desc'] }}</p>
-                        </div>
+                        class="group flex flex-col items-center text-center gap-2.5 py-1.5 rounded-xl focus-visible:outline-2 focus-visible:outline-desa-700">
+                        <span class="desa-circle-disc w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-desa-800 text-white flex items-center justify-center shadow-md group-hover:bg-desa-700 transition-colors">
+                            <i class="fas {{ $item['icon'] }} text-xl sm:text-2xl" aria-hidden="true"></i>
+                        </span>
+                        <span class="font-display text-[11px] font-bold uppercase tracking-wide text-desa-950 group-hover:text-desa-700 transition-colors">
+                            {{ $item['label'] }}
+                        </span>
                     </a>
                 @endforeach
             </div>
         </div>
+
+        {{-- Slim Announcement Ticker --}}
+        @include('section.info')
     </div>
 </section>

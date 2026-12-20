@@ -1,80 +1,91 @@
-@extends('layouts.app')
 
-@section('no-hero')
-@endsection
 
-@section('content')
-<div class="animate-slide-in max-w-6xl mx-auto pb-20 relative px-4">
+@extends('pemerintah.layout')
 
-    {{-- HEADER SECTION --}}
-    <div class="mb-12 mt-8 text-center" data-aos="fade-up">
-        <div class="flex justify-center items-center gap-3 mb-4">
-            <div class="w-10 h-1 bg-blue-900 rounded-full"></div>
-            <i class="fas fa-sitemap text-orange-500 text-2xl"></i>
-            <div class="w-10 h-1 bg-blue-900 rounded-full"></div>
-        </div>
-        <h2 class="text-3xl md:text-4xl font-black text-blue-900 uppercase tracking-tighter">
-            Struktur <span class="text-orange-500">Organisasi</span>
-        </h2>
-        <p class="text-gray-500 font-bold text-xs uppercase tracking-[0.3em] mt-2">Pemerintah Desa Camplong II</p>
-    </div>
+@section('pemerintah_title', 'Struktur Organisasi')
+@section('pemerintah_subtitle', 'Bagan Susunan Organisasi dan Tata Kerja (SOTK) resmi Pemerintah Desa.')
+@section('pemerintah_breadcrumb', 'Struktur Organisasi')
 
-    {{-- IMAGE SECTION --}}
-    <div class="bg-white p-4 md:p-8 rounded-[2rem] shadow-2xl border border-gray-100" data-aos="zoom-in">
-        <div class="overflow-hidden rounded-xl bg-slate-50 flex justify-center items-center p-2 min-h-[300px]">
-            @if($struktur)
-                {{-- Menampilkan gambar dari database (Path Storage) --}}
-                <img 
-                    src="{{ asset('storage/' . $struktur->image) }}" 
-                    alt="{{ $struktur->title ?? 'Struktur Organisasi' }}" 
-                    class="w-full h-auto max-w-5xl object-contain shadow-sm border border-slate-200"
+@section('pemerintah_content')
+    @if ($struktur && $struktur->image)
+        @php
+            $chartUrl = asset('storage/' . $struktur->image);
+            $chartTitle = $struktur->title ?: 'Bagan Struktur Organisasi Pemerintah Desa';
+        @endphp
+
+        <div class="space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div>
+                    <span class="civic-eyebrow">SOTK Pemerintahan</span>
+                    <h2 class="civic-heading mt-1 text-lg sm:text-xl">{{ $chartTitle }}</h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        @click="$dispatch('open-preview-modal', {{ \Illuminate\Support\Js::from(['title' => $chartTitle, 'url' => $chartUrl]) }})"
+                        class="civic-btn-primary px-3.5 py-2 text-xs"
+                    >
+                        <i class="fa-solid fa-magnifying-glass-plus text-[11px]" aria-hidden="true"></i>
+                        <span>Perbesar Bagan</span>
+                    </button>
+
+                    <a
+                        href="{{ $chartUrl }}"
+                        download
+                        class="civic-btn-secondary px-3.5 py-2 text-xs"
+                    >
+                        <i class="fa-solid fa-download text-[11px]" aria-hidden="true"></i>
+                        <span>Unduh Gambar</span>
+                    </a>
+                </div>
+            </div>
+
+            <figure data-reveal="up" class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-5">
+                <img
+                    src="{{ $chartUrl }}"
+                    alt="{{ $chartTitle }}"
+                    class="mx-auto max-h-[760px] w-full rounded-lg object-contain bg-white"
                 >
-            @else
-                {{-- Tampilan jika admin belum upload --}}
-                <div class="py-20 text-center">
-                    <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <i class="fas fa-image text-gray-300 text-4xl"></i>
-                    </div>
-                    <p class="text-gray-500 font-bold uppercase text-xs tracking-widest">Gambar struktur belum diunggah</p>
-                    <p class="text-gray-400 text-[10px] mt-1">Silahkan hubungi admin untuk memperbarui informasi ini.</p>
-                </div>
-            @endif
-        </div>
-        
-        {{-- KETERANGAN TAMBAHAN --}}
-        @if($struktur)
-        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-slate-100 pt-8">
-            <div class="flex items-center gap-4 bg-blue-50 p-4 rounded-2xl">
-                <div class="w-10 h-10 bg-blue-900 rounded-full flex items-center justify-center text-white shadow-lg text-xs">
-                    <i class="fas fa-calendar-alt"></i>
-                </div>
-                <div>
-                    <h5 class="text-blue-900 font-black text-[9px] uppercase">Terakhir Diperbarui</h5>
-                    <p class="text-gray-600 text-[11px] font-bold">{{ $struktur->updated_at->format('d M Y') }}</p>
-                </div>
-            </div>
-            
-            <div class="flex items-center gap-4 bg-orange-50 p-4 rounded-2xl">
-                <div class="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white shadow-lg text-xs">
-                    <i class="fas fa-file-signature"></i>
-                </div>
-                <div>
-                    <h5 class="text-orange-700 font-black text-[9px] uppercase">Keterangan</h5>
-                    <p class="text-gray-600 text-[11px] font-bold">{{ $struktur->title ?? 'Struktur Resmi Desa' }}</p>
-                </div>
-            </div>
+                <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3 text-xs text-slate-500">
+                    <span>Klik tombol <strong class="font-semibold text-civic-navy">Perbesar Bagan</strong> untuk melihat detail tulisan dengan jelas.</span>
+                    <span class="font-mono text-[11px]">Diperbarui {{ $struktur->updated_at->format('d M Y') }}</span>
+                </figcaption>
+            </figure>
 
-            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl">
-                <div class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center text-white shadow-lg text-xs">
-                    <i class="fas fa-expand-arrows-alt"></i>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" data-reveal="up">
+                <div class="flex items-start gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-civic-blue">
+                        <i class="fa-regular fa-calendar-check text-sm" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">Status Dokumen</p>
+                        <p class="mt-0.5 text-sm font-bold text-civic-navy">SOTK Aktif &amp; Berlaku</p>
+                        <p class="mt-0.5 text-xs text-slate-500">Pembaruan terakhir tercatat pada {{ $struktur->updated_at->format('d M Y') }}.</p>
+                    </div>
                 </div>
-                <div>
-                    <h5 class="text-slate-800 font-black text-[9px] uppercase">Mode Tampilan</h5>
-                    <p class="text-gray-600 text-[11px] font-bold">Klik kanan untuk simpan</p>
+
+                <div class="flex items-start gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+                        <i class="fa-solid fa-file-shield text-sm" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">Koordinasi Kerja</p>
+                        <p class="mt-0.5 text-sm font-bold text-civic-navy">Sekretariat, Pelaksana &amp; Kewilayahan</p>
+                        <p class="mt-0.5 text-xs text-slate-500">Menghubungkan unsur pimpinan desa dengan unit layanan masyarakat.</p>
+                    </div>
                 </div>
             </div>
         </div>
-        @endif
-    </div>
-</div>
+    @else
+        <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-12 text-center">
+            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-200/70 text-slate-500">
+                <i class="fa-solid fa-sitemap text-lg" aria-hidden="true"></i>
+            </div>
+            <h2 class="font-display text-base font-bold text-civic-navy">Bagan Struktur Belum Tersedia</h2>
+            <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">
+                Gambar bagan Susunan Organisasi dan Tata Kerja Pemerintah Desa belum diunggah oleh admin desa.
+            </p>
+        </div>
+    @endif
 @endsection

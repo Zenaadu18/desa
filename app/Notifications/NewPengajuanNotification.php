@@ -43,7 +43,8 @@ class NewPengajuanNotification extends Notification
             'pengajuan_id' => (string) $this->pengajuan->id,
             'kode_tracking' => (string) $this->pengajuan->kode_tracking,
             'message' => 'Ada pengajuan baru dari ' . ($this->pengajuan->user->name ?? 'warga'),
-            'type' => 'new_pengajuan'
+            'type' => 'new_pengajuan',
+            'url' => route('admin.pengajuan.show', $this->pengajuan->id),
         ];
     }
 }

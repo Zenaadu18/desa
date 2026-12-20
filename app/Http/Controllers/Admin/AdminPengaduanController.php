@@ -12,7 +12,7 @@ class AdminPengaduanController extends Controller
 {
     public function index()
     {
-        $pengaduans = Pengaduan::latest()->get();
+        $pengaduans = Pengaduan::latest()->paginate(12);
         return view('admin.pengaduan.index', compact('pengaduans'));
     }
 

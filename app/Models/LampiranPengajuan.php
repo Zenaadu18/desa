@@ -33,9 +33,7 @@ class LampiranPengajuan extends Model
      * Contoh penggunaan: $lampiran->file_url
      */
     public function getFileUrlAttribute()
-{
-    // Cukup panggil asset('storage/' . path_file)
-    // Hasilnya: http://localhost/desa/public/storage/pengajuan/ABCD123/file.jpg
-    return $this->path_file ? asset('storage/' . $this->path_file) : null;
-}
+    {
+        return $this->id ? route('pengajuan.lampiran.view', $this->id) : null;
+    }
 }

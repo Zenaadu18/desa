@@ -31,7 +31,7 @@
             <ol class="space-y-6">
                 @foreach($steps as $step)
                     <li class="flex gap-4 sm:gap-6 items-start">
-                        <div class="w-11 h-11 rounded-xl bg-civic-navy text-white font-mono text-sm font-bold flex items-center justify-center shrink-0">
+                        <div class="w-11 h-11 rounded-xl bg-desa-800 text-white font-mono text-sm font-bold flex items-center justify-center shrink-0">
                             {{ $step['num'] }}
                         </div>
                         <div class="pt-0.5 pb-5 border-b border-slate-100 flex-1 last:border-0">
@@ -43,23 +43,22 @@
             </ol>
 
             <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="rounded-xl bg-slate-50 border border-slate-200 p-5">
-                    <h4 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-2">
-                        <i class="fas fa-clock text-amber-600" aria-hidden="true"></i>
+                <div class="rounded-xl bg-desa-50 border border-desa-line p-5">
+                    <h4 class="text-sm font-bold text-desa-950 mb-2 flex items-center gap-2">
+                        <i class="fas fa-clock text-desa-700" aria-hidden="true"></i>
                         <span>Jam Pelayanan Kantor</span>
                     </h4>
-                    <ul class="text-xs text-slate-600 space-y-1.5 tabular-nums">
-                        <li>Senin - Kamis: 08.00 - 14.30 WITA</li>
-                        <li>Jumat: 08.00 - 11.30 WITA</li>
+                    <ul class="text-xs text-desa-body space-y-1.5 tabular-nums">
+                        <li>Senin - Jumat: 08.00 - 16.00 WITA</li>
                     </ul>
                 </div>
 
-                <div class="rounded-xl bg-civic-navy text-white p-5">
+                <div class="rounded-xl bg-desa-900 text-white p-5">
                     <h4 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
-                        <i class="fas fa-circle-check text-amber-400" aria-hidden="true"></i>
+                        <i class="fas fa-circle-check text-desa-200" aria-hidden="true"></i>
                         <span>Bebas Biaya</span>
                     </h4>
-                    <p class="text-xs text-slate-300 leading-relaxed">
+                    <p class="text-xs text-[#d6eaec] leading-relaxed">
                         Seluruh pelayanan administrasi surat di Kantor Desa Camplong II tidak dipungut biaya (gratis).
                     </p>
                 </div>

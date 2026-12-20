@@ -10,8 +10,9 @@ class PenduduksSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        Penduduks::truncate();
+        if (Penduduks::count() > 0) {
+            return;
+        }
 
         // 1. INPUT GENDER (Total 3.627)
         $this->generate(1806, ['jenis_kelamin' => 'L']);

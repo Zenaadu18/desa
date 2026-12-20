@@ -33,7 +33,10 @@ class AnnouncementSeeder extends Seeder
         ];
 
         foreach ($data as $item) {
-            Announcement::create($item);
+            Announcement::updateOrCreate(
+                ['order' => $item['order']],
+                $item
+            );
         }
     }
 }

@@ -1,31 +1,32 @@
-@extends('layouts.app')
+@extends('lembaga.layout')
 
-@section('no-hero')
-@endsection
+@section('lembaga_title', 'Karang Taruna')
+@section('lembaga_subtitle', 'Wadah pengembangan generasi muda Desa Camplong II yang kreatif, tangguh, dan berjiwa sosial.')
+@section('lembaga_breadcrumb', 'Karang Taruna')
 
-@section('content')
-<div class="bg-slate-50 min-h-screen pb-20">
-    <div class="bg-blue-900 pt-20 pb-32 px-6">
-        <div class="max-w-4xl mx-auto text-center">
-        
-            <h1 class="text-4xl font-black text-white uppercase italic tracking-tighter">Karang Taruna</h1>
-            <p class="text-blue-100 mt-4 text-sm leading-relaxed opacity-80">Wadah pengembangan generasi muda Desa Camplong II yang kreatif dan berjiwa sosial.</p>
-        </div>
+@section('lembaga_content')
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="rounded-2xl bg-desa-900 text-white p-6 sm:p-7 flex flex-col justify-center" data-reveal="right">
+        <p class="font-display text-[11px] font-bold uppercase tracking-wider text-desa-400 mb-2">Visi Pemuda Desa</p>
+        <blockquote class="font-display text-lg font-bold leading-snug text-white">
+            "Membangun pemuda Desa Camplong II yang tangguh, inovatif, dan menjadi pilar kesejahteraan sosial."
+        </blockquote>
     </div>
 
-    <div class="max-w-5xl mx-auto px-6 -mt-16">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border border-blue-50">
-                <h4 class="text-blue-600 font-black uppercase text-xs mb-4">Visi Pemuda</h4>
-                <p class="text-sm text-gray-600 leading-relaxed italic">"Membangun pemuda Desa Camplong II yang tangguh, inovatif, dan menjadi pilar kesejahteraan sosial."</p>
+    <div class="rounded-2xl border border-desa-line bg-desa-50 p-6 sm:p-7 space-y-4" data-reveal="left" style="--reveal-delay: 60ms">
+        <h2 class="font-display text-base font-bold text-desa-950">Bidang Fokus Kegiatan</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-white border border-desa-100 p-4 text-center">
+                <i class="fas fa-futbol text-desa-700 text-lg mb-2" aria-hidden="true"></i>
+                <p class="text-xs font-bold text-desa-950">Olahraga</p>
             </div>
-            <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border border-blue-50">
-                <h4 class="text-blue-600 font-black uppercase text-xs mb-4">Bidang Fokus</h4>
-                <div class="flex flex-wrap gap-2">
-                    <span class="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-bold text-gray-500 uppercase">Olahraga</span>
-                    <span class="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-bold text-gray-500 uppercase">Seni Budaya</span>
-                    <span class="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-bold text-gray-500 uppercase">Kewirausahaan</span>
-                </div>
+            <div class="rounded-xl bg-white border border-desa-100 p-4 text-center">
+                <i class="fas fa-music text-desa-700 text-lg mb-2" aria-hidden="true"></i>
+                <p class="text-xs font-bold text-desa-950">Seni Budaya</p>
+            </div>
+            <div class="rounded-xl bg-white border border-desa-100 p-4 text-center">
+                <i class="fas fa-lightbulb text-desa-700 text-lg mb-2" aria-hidden="true"></i>
+                <p class="text-xs font-bold text-desa-950">Kewirausahaan</p>
             </div>
         </div>
     </div>

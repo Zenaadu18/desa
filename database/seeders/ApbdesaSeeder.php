@@ -74,7 +74,14 @@ class ApbdesaSeeder extends Seeder
         ];
 
         foreach ($data as $item) {
-            Apbdesa::create($item);
+            Apbdesa::updateOrCreate(
+                [
+                    'tahun' => $item['tahun'],
+                    'jenis' => $item['jenis'],
+                    'kategori' => $item['kategori'],
+                ],
+                $item
+            );
         }
     }
 }

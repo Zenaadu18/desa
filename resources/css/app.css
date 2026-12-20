@@ -6,8 +6,8 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-display: 'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: 'Sora', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
     --color-civic-navy: #0b1f3a;
@@ -18,12 +18,34 @@
     --color-civic-surface: #ffffff;
     --color-civic-canvas: #f8fafc;
     --color-civic-line: #e2e8f0;
+
+    /* Civic-Nature Teal Theme Tokens (Public Portal) */
+    --color-desa-950: #062126;
+    --color-desa-900: #0a333a;
+    --color-desa-800: #0c4d56;
+    --color-desa-700: #0e6b77;
+    --color-desa-600: #147f8d;
+    --color-desa-400: #6faab2;
+    --color-desa-200: #cde3e6;
+    --color-desa-100: #e6f1f2;
+    --color-desa-50: #f2f7f8;
+    --color-desa-ink: #0d2226;
+    --color-desa-body: #2c4449;
+    --color-desa-muted: #4b6469;
+    --color-desa-line: #d9e6e8;
+    --color-desa-sage: #2b7a5b;
+    --color-desa-warm: #c96f2d;
+    --color-desa-danger: #b4233c;
+}
+
+[x-cloak] {
+    display: none !important;
 }
 
 @layer base {
     html {
         scroll-behavior: smooth;
-        font-size: 15px;
+        font-size: 14px;
         color-scheme: light;
     }
 
@@ -125,7 +147,7 @@
 
 @layer components {
     .civic-container {
-        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+        @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
     }
 
     .civic-card {
@@ -137,36 +159,206 @@
     }
 
     .civic-input {
-        @apply w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-700 focus:bg-white focus:outline-none;
+        @apply w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-700 focus:bg-white focus:outline-none;
     }
 
     .civic-label {
-        @apply block text-xs font-semibold text-slate-700 mb-1.5;
+        @apply block text-xs font-semibold text-slate-700 mb-1;
     }
 
     .civic-btn-primary {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 active:scale-[0.99];
+        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-blue-700 active:scale-[0.99];
     }
 
     .civic-btn-accent {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-amber-700 active:scale-[0.99];
+        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-amber-700 active:scale-[0.99];
     }
 
     .civic-btn-secondary {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50;
+        @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50;
     }
 
     .civic-eyebrow {
-        @apply inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-blue-700;
+        @apply inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-blue-700;
     }
 
     .civic-heading {
-        @apply text-2xl sm:text-3xl font-bold tracking-tight text-slate-900;
+        @apply text-xl sm:text-2xl font-bold tracking-tight text-slate-900;
     }
 
     .tabular-nums {
         font-variant-numeric: tabular-nums;
     }
+}
+
+/* Cross-document View Transitions (Modern Web Guidance) */
+@view-transition {
+    navigation: auto;
+}
+
+@keyframes civic-vt-out {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(-16px);
+    }
+}
+
+@keyframes civic-vt-in {
+    from {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+::view-transition-old(root) {
+    animation: 220ms cubic-bezier(0.22, 1, 0.36, 1) both civic-vt-out;
+}
+
+::view-transition-new(root) {
+    animation: 280ms cubic-bezier(0.22, 1, 0.36, 1) both civic-vt-in;
+}
+
+/* Smooth Slide Motion System (GPU-composited transform & opacity) */
+@keyframes civic-slide-in-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.civic-enter {
+    animation: 520ms cubic-bezier(0.22, 1, 0.36, 1) both civic-slide-in-up;
+}
+
+.civic-enter-delay-1 {
+    animation-delay: 80ms;
+}
+
+.civic-enter-delay-2 {
+    animation-delay: 160ms;
+}
+
+/* Scroll-triggered slide reveal (progressive enhancement via html.civic-motion) */
+html.civic-motion [data-reveal] {
+    opacity: 0;
+    transition:
+        opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: transform, opacity;
+}
+
+html.civic-motion [data-reveal='up'],
+html.civic-motion [data-reveal=''] {
+    transform: translate3d(0, 22px, 0);
+}
+
+html.civic-motion [data-reveal='left'] {
+    transform: translate3d(24px, 0, 0);
+}
+
+html.civic-motion [data-reveal='right'] {
+    transform: translate3d(-24px, 0, 0);
+}
+
+html.civic-motion [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    will-change: auto;
+}
+
+/* Smooth Desktop Navbar & Multi-Level Submenu Slide Motion */
+.civic-nav-trigger {
+    position: relative;
+    transition:
+        color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.civic-nav-trigger::after {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.25rem;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: var(--color-civic-cobalt);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.civic-nav-item:hover > .civic-nav-trigger::after,
+.civic-nav-item:focus-within > .civic-nav-trigger::after,
+.civic-nav-trigger:hover::after {
+    transform: scaleX(1);
+}
+
+.civic-nav-chevron {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.civic-nav-item:hover > .civic-nav-trigger .civic-nav-chevron,
+.civic-nav-item:focus-within > .civic-nav-trigger .civic-nav-chevron {
+    transform: rotate(180deg);
+}
+
+.civic-nav-dropdown,
+.civic-nav-submenu {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 240ms cubic-bezier(0.22, 1, 0.36, 1) 110ms,
+        transform 260ms cubic-bezier(0.22, 1, 0.36, 1) 110ms,
+        visibility 0ms linear 350ms;
+    will-change: opacity, transform;
+}
+
+.civic-nav-dropdown {
+    transform: translate3d(0, 12px, 0);
+}
+
+.civic-nav-submenu {
+    transform: translate3d(12px, 0, 0);
+}
+
+.civic-nav-item:hover > .civic-nav-dropdown,
+.civic-nav-item:focus-within > .civic-nav-dropdown,
+.civic-nav-subitem:hover > .civic-nav-submenu,
+.civic-nav-subitem:focus-within > .civic-nav-submenu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+    transition:
+        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
+        transform 340ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
+        visibility 0ms linear 0ms;
+}
+
+.civic-nav-link {
+    transition:
+        background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.civic-nav-link:hover {
+    transform: translateX(3px);
 }
 
 /* Scrollbar halus & modern */
@@ -200,7 +392,174 @@
     flex-shrink: 0;
 }
 
-/* Architectural hairline grid (subtle civic surface pattern without external assets) */
+    /* Public Civic-Nature Teal overrides (keeps admin untouched) */
+    body.desa-public {
+        background-color: #ffffff;
+        color: var(--color-desa-ink);
+    }
+
+    body.desa-public :focus-visible {
+        outline-color: var(--color-desa-600);
+    }
+
+    body.desa-public input,
+    body.desa-public select,
+    body.desa-public textarea {
+        accent-color: var(--color-desa-700);
+    }
+
+    body.desa-public .civic-container {
+        max-width: 1180px;
+    }
+
+    body.desa-public .civic-card {
+        background-color: #ffffff;
+        border-color: var(--color-desa-line);
+        border-radius: 1.15rem;
+        box-shadow: 0 2px 10px rgba(6, 33, 38, 0.05);
+    }
+
+    body.desa-public .civic-card-interactive {
+        background-color: #ffffff;
+        border-color: var(--color-desa-line);
+        border-radius: 1rem;
+        box-shadow: 0 2px 10px rgba(6, 33, 38, 0.05);
+    }
+
+    body.desa-public .civic-card-interactive:hover {
+        border-color: var(--color-desa-700);
+        box-shadow: 0 10px 28px rgba(6, 33, 38, 0.10);
+        transform: translateY(-2px);
+    }
+
+    body.desa-public .civic-input {
+        border-color: var(--color-desa-line);
+        background-color: var(--color-desa-50);
+        color: var(--color-desa-ink);
+    }
+
+    body.desa-public .civic-input:focus {
+        border-color: var(--color-desa-700);
+        background-color: #ffffff;
+    }
+
+    body.desa-public .civic-btn-primary {
+        background-color: var(--color-desa-800);
+        color: #ffffff;
+        border-radius: 0.65rem;
+        font-family: var(--font-display);
+        letter-spacing: 0.02em;
+    }
+
+    body.desa-public .civic-btn-primary:hover {
+        background-color: var(--color-desa-900);
+    }
+
+    body.desa-public .civic-btn-accent {
+        background-color: var(--color-desa-700);
+        color: #ffffff;
+        border-radius: 0.65rem;
+        font-family: var(--font-display);
+    }
+
+    body.desa-public .civic-btn-accent:hover {
+        background-color: var(--color-desa-800);
+    }
+
+    body.desa-public .civic-btn-secondary {
+        border-color: var(--color-desa-line);
+        background-color: #ffffff;
+        color: var(--color-desa-800);
+        border-radius: 0.65rem;
+        font-family: var(--font-display);
+    }
+
+    body.desa-public .civic-btn-secondary:hover {
+        border-color: var(--color-desa-700);
+        background-color: var(--color-desa-50);
+    }
+
+    body.desa-public .civic-eyebrow {
+        color: var(--color-desa-700);
+    }
+
+    body.desa-public .civic-heading {
+        color: var(--color-desa-950);
+    }
+
+    body.desa-public dialog::backdrop {
+        background-color: rgba(6, 33, 38, 0.62);
+    }
+
+    /* Scroll progress bar & organic dot texture */
+    .desa-scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, var(--color-desa-400), var(--color-desa-700));
+        transform-origin: left center;
+        transform: scaleX(0);
+        z-index: 60;
+        pointer-events: none;
+        will-change: transform;
+    }
+
+    .desa-dot-wash {
+        background-image: radial-gradient(var(--color-desa-200) 2px, transparent 2px);
+        background-size: 16px 16px;
+    }
+
+    /* Public floating header */
+    .desa-header {
+        transition: background-color 240ms ease, box-shadow 240ms ease;
+    }
+
+    .desa-header.is-scrolled {
+        background-color: rgba(10, 51, 58, 0.96);
+        box-shadow: 0 6px 24px rgba(6, 33, 38, 0.22);
+    }
+
+    .desa-nav-link {
+        text-shadow: 0 1px 6px rgba(6, 33, 38, 0.45);
+    }
+
+    /* Spring progress bar reveal */
+    html.civic-motion .desa-meter-fill {
+        transform-origin: left center;
+        transform: scaleX(0);
+        transition: transform 860ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+    }
+
+    html.civic-motion .is-revealed .desa-meter-fill,
+    html.civic-motion .desa-meter-fill.is-revealed {
+        transform: scaleX(1);
+    }
+
+    /* Blur-fade mount animation */
+    html.civic-motion .desa-hero-mount {
+        opacity: 0;
+        transform: translate3d(0, 20px, 0);
+        filter: blur(5px);
+        transition:
+            opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
+            filter 640ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--delay, 0ms);
+    }
+
+    html.civic-motion .desa-hero-mount.is-revealed {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0);
+    }
+
+    body.desa-public .civic-nav-trigger::after {
+        background-color: var(--color-desa-400);
+    }
+
+    /* Architectural hairline grid (subtle civic surface pattern without external assets) */
 .civic-grid-bg {
     background-image:
         linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
@@ -219,6 +578,27 @@
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
+
+    html.civic-motion [data-reveal],
+    html.civic-motion .desa-hero-mount {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        transition: none !important;
+    }
+
+    html.civic-motion .desa-meter-fill {
+        transform: scaleX(1) !important;
+    }
+
+    .desa-scroll-progress {
+        display: none !important;
     }
 
     *,

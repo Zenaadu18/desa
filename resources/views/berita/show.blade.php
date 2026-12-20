@@ -34,7 +34,7 @@
 
                 <div class="mt-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-civic-navy text-white flex items-center justify-center shrink-0">
+                        <div class="w-9 h-9 rounded-xl bg-desa-800 text-white flex items-center justify-center shrink-0">
                             <i class="fas fa-landmark text-xs" aria-hidden="true"></i>
                         </div>
                         <div>
