@@ -90,7 +90,7 @@
                     {{-- Garis Koordinasi Putus-putus ke BPD --}}
                     <div class="lg:col-span-4 flex items-center justify-center lg:justify-start">
                         <div class="hidden lg:block w-10 border-t-2 border-dashed border-desa-400 -ml-4 mr-2" aria-hidden="true"></div>
-                        <a href="{{ route('bpd') }}"
+                        <a href="{{ route('pemerintah.bpd') }}"
                             class="inline-flex items-center gap-2.5 rounded-xl border border-dashed border-desa-400 bg-white px-4 py-2.5 text-xs font-bold text-desa-900 shadow-2xs hover:border-desa-800 hover:bg-desa-50 transition-colors">
                             <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-desa-100 text-desa-800">
                                 <i class="fa-solid fa-scale-balanced text-xs" aria-hidden="true"></i>

@@ -42,3 +42,4 @@ class HeroBannerSeeder extends Seeder
         Cache::forget('beranda_data');
     }
 }
+
