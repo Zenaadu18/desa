@@ -18,8 +18,22 @@ class HeroBanner extends Model
         'order' => 'integer',
     ];
 
+    public function getImageUrlAttribute(): string
+    {
+        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
+            return $this->image;
+        }
+
+        if (str_starts_with($this->image, 'img/')) {
+            return asset($this->image);
+        }
+
+        return asset('storage/' . $this->image);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true)->orderBy('order')->latest('id');
     }
 }
+

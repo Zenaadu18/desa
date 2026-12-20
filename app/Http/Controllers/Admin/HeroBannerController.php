@@ -50,7 +50,7 @@ class HeroBannerController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            if ($heroBanner->image && Storage::disk('public')->exists($heroBanner->image)) {
+            if ($heroBanner->image && !str_starts_with($heroBanner->image, 'img/') && Storage::disk('public')->exists($heroBanner->image)) {
                 Storage::disk('public')->delete($heroBanner->image);
             }
             $heroBanner->image = $request->file('image')->store('hero-banners', 'public');
@@ -78,7 +78,7 @@ class HeroBannerController extends Controller
 
     public function destroy(HeroBanner $heroBanner)
     {
-        if ($heroBanner->image && Storage::disk('public')->exists($heroBanner->image)) {
+        if ($heroBanner->image && !str_starts_with($heroBanner->image, 'img/') && Storage::disk('public')->exists($heroBanner->image)) {
             Storage::disk('public')->delete($heroBanner->image);
         }
 
@@ -89,3 +89,4 @@ class HeroBannerController extends Controller
         return redirect()->route('admin.hero-banners.index')->with('success', 'Gambar hero beranda berhasil dihapus.');
     }
 }
+

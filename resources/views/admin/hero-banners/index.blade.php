@@ -84,7 +84,7 @@
             @foreach($banners as $banner)
                 <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
                     <div class="relative aspect-video bg-slate-900 overflow-hidden">
-                        <img src="{{ asset('storage/' . $banner->image) }}"
+                        <img src="{{ $banner->image_url }}"
                             alt="{{ $banner->title ?: 'Hero Banner' }}"
                             class="w-full h-full object-cover {{ $banner->is_active ? '' : 'opacity-45 grayscale' }}">
                         <div class="absolute top-3 left-3 flex items-center gap-1.5">
@@ -168,3 +168,4 @@
     @endif
 </div>
 @endsection
+

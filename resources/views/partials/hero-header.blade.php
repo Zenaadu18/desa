@@ -40,16 +40,9 @@
     ])->values();
 
     $heroSlides = collect($heroBanners ?? [])->map(fn ($banner) => [
-        'src' => asset('storage/' . $banner->image),
+        'src' => $banner->image_url,
         'alt' => $banner->title ?: 'Lanskap Desa Camplong II, Kabupaten Kupang',
     ])->values();
-
-    if ($heroSlides->isEmpty()) {
-        $heroSlides = collect([[
-            'src' => asset('img/cover/gunung.webp'),
-            'alt' => 'Lanskap perbukitan wilayah Desa Camplong II, Kabupaten Kupang',
-        ]]);
-    }
 @endphp
 
 <section
@@ -65,19 +58,21 @@
             }
         }
     }">
-    {{-- Full-bleed scenic background slider with parallax --}}
-    <div class="desa-hero-bg absolute inset-0 w-full h-full will-change-transform" aria-hidden="true">
-        @foreach($heroSlides as $idx => $slide)
-            <img src="{{ $slide['src'] }}"
-                width="1920" height="1080"
-                fetchpriority="{{ $idx === 0 ? 'high' : 'low' }}"
-                loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
-                decoding="async"
-                alt="{{ $slide['alt'] }}"
-                :class="active === {{ $idx }} ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'"
-                class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100' : 'opacity-0' }}">
-        @endforeach
-    </div>
+    {{-- Full-bleed scenic background slider from database --}}
+    @if($heroSlides->isNotEmpty())
+        <div class="desa-hero-bg absolute inset-0 w-full h-full will-change-transform" aria-hidden="true">
+            @foreach($heroSlides as $idx => $slide)
+                <img src="{{ $slide['src'] }}"
+                    width="1920" height="1080"
+                    fetchpriority="{{ $idx === 0 ? 'high' : 'low' }}"
+                    loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
+                    decoding="async"
+                    alt="{{ $slide['alt'] }}"
+                    :class="active === {{ $idx }} ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'"
+                    class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100' : 'opacity-0' }}">
+            @endforeach
+        </div>
+    @endif
 
     <div class="absolute inset-0 bg-gradient-to-b from-desa-900/75 via-desa-800/45 to-desa-950/65 pointer-events-none" aria-hidden="true"></div>
 

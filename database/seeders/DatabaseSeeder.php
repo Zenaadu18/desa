@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             // 2. Navigasi & Informasi Publik
             MenuSeeder::class,
             AnnouncementSeeder::class,
+            HeroBannerSeeder::class,
 
             // 3. Layanan Surat & Keuangan Desa
             LayananSeeder::class,
