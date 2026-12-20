@@ -45,7 +45,7 @@ class PageController extends Controller
             [
                 'title'   => $menu->name,
                 'slug'    => Str::slug($menu->url), // Gunakan URL menu sebagai slug
-                'content' => $request->content,
+                'content' => clean($request->content),
             ]
         );
 

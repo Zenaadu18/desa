@@ -74,12 +74,16 @@ class PengajuanService
         $rawBase64 = str_replace(' ', '+', $matches[2]);
         $decoded = base64_decode($rawBase64, true);
 
-        if ($decoded === false || strlen($decoded) < 16) {
-            throw new \Exception('Data tanda tangan tidak valid atau rusak.');
+        if ($decoded === false || strlen($decoded) < 16 || strlen($decoded) > 2 * 1024 * 1024) {
+            throw new \Exception('Data tanda tangan tidak valid atau melebihi batas 2 MB.');
+        }
+
+        if (@getimagesizefromstring($decoded) === false) {
+            throw new \Exception('Konten tanda tangan bukan gambar yang valid.');
         }
 
         $ttdName = 'ttd_' . $pengajuan->kode_tracking . '_' . Str::random(5) . '.' . $extension;
-        \Illuminate\Support\Facades\Storage::disk('public')->put('ttd/' . $ttdName, $decoded);
+        \Illuminate\Support\Facades\Storage::disk('local')->put('ttd/' . $ttdName, $decoded);
 
         $pengajuan->update(['ttd_path' => 'ttd/' . $ttdName]);
     }
